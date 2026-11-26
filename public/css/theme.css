@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Pabalu F&B — Design Tokens
+   Diadaptasi dari tema pabalu.id (warna, font, radius, shadow)
+   ========================================================================== */
+:root {
+  /* Brand (sama dengan pabalu.id) */
+  --red-900: #1A1A1A;
+  --red-700: #B90F14;
+  --red-600: #E8161C;
+  --red-500: #FF4D4D;
+  --mint-100: #FDEAEB;
+  --mint-50: #FFF6F6;
+  --clay: #FF7A3D;
+  --sun: #FFB020;
+
+  /* Neutral */
+  --ink: #122019;
+  --ink-soft: #5B6B62;
+  --line: #E3EBE5;
+  --white: #ffffff;
+  --bg-soft: #F7F9F8;
+
+  /* Shape & depth */
+  --radius: 14px;
+  --radius-sm: 9px;
+  --radius-lg: 18px;
+  --shadow: 0 4px 18px rgba(14, 59, 42, .07);
+  --shadow-lg: 0 18px 40px rgba(14, 59, 42, .14);
+  --shadow-red: 0 10px 24px rgba(232, 22, 28, .22);
+
+  --container: 1180px;
+  --header-h: 116px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.55;
+}
+h1, h2, h3, h4, .font-display {
+  font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
+  color: var(--red-900);
+  line-height: 1.2;
+  margin: 0;
+}
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; margin: 0; padding: 0; }
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+
+.container { max-width: var(--container); margin: 0 auto; padding: 0 20px; }
+.section { padding: 64px 0; }
+.section-soft { background: var(--bg-soft); }
+.text-red { color: var(--red-700); }
+.text-muted { color: var(--ink-soft); }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--red-600);
+  margin-bottom: 10px;
+}
+.eyebrow::before { content: ''; width: 18px; height: 2px; background: var(--red-600); border-radius: 2px; }
+.sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 26px; }
+.sec-head h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 800; }
+.sec-head p { color: var(--ink-soft); max-width: 460px; margin: 8px 0 0; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 20px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 700; border: 1px solid transparent;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--red-600); color: #fff; box-shadow: var(--shadow-red); }
+.btn-primary:hover { background: var(--red-700); }
+.btn-dark { background: var(--red-900); color: #fff; }
+.btn-dark:hover { background: #000; }
+.btn-ghost { background: #fff; color: var(--red-700); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--red-600); }
+.btn-sun { background: var(--sun); color: var(--red-900); }
+.btn-sun:hover { background: #ffc245; }
+.btn-sm { padding: 8px 14px; font-size: 12px; }
+.btn-lg { padding: 14px 26px; font-size: 14px; }
+
+/* Badge */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 20px;
+  background: var(--mint-100); color: var(--red-700);
+}
+.badge.sun { background: #FFF3D6; color: #946200; }
+.badge.dark { background: var(--red-900); color: #fff; }
+
+/* Cards */
+.card {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.card-hover:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: transparent; }
+
+/* Placeholder gambar: user akan mengganti dengan asset asli */
+.img-ph {
+  background: linear-gradient(135deg, var(--mint-50), #ffe9e9);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--red-700); font-weight: 800; font-size: 12px; letter-spacing: .04em;
+  border-radius: inherit;
+}
+
+/* Grid utilities */
+.grid { display: grid; gap: 20px; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Focus ring */
+:focus-visible { outline: 3px solid rgba(232, 22, 28, .3); outline-offset: 2px; }
+
+/* Responsive */
+@media (max-width: 960px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .section { padding: 44px 0; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .sec-head { flex-direction: column; align-items: flex-start; }
+}
