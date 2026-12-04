@@ -111,7 +111,7 @@
             <label for="email" class="{{ $label }}">Email</label>
             <div class="relative">
                 <svg class="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true"><use href="#i-mail"></use></svg>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email" placeholder="nama@usaha.com"
+                <input id="email" name="email" type="email" value="{{ old('email', is_string(request()->query('email')) ? request()->query('email') : '') }}" required autocomplete="email" placeholder="nama@usaha.com"
                     class="{{ $field }} pl-11 pr-4 {{ $fieldState('email') }}" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
             </div>
             @error('email') <p id="email-error" class="{{ $error }}">{{ $message }}</p> @enderror

@@ -23,6 +23,15 @@ class RegisterTest extends TestCase
             ->assertSee('Daftar dengan Google');
     }
 
+    public function test_invitation_link_prefills_email(): void
+    {
+        $this->get('/register?email=' . urlencode('wati.kasir@gmail.com'))
+            ->assertOk()
+            ->assertSee('value="wati.kasir@gmail.com"', false);
+
+        $this->get('/register?email[]=x')->assertOk();
+    }
+
     public function test_google_button_hidden_without_client_id(): void
     {
         config(['services.google.client_id' => null]);
