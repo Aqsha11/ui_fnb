@@ -109,7 +109,7 @@ class SsoTest extends TestCase
         $salon = $user->outlets()->create(['name' => 'Salon B', 'type' => 'salon']);
 
         $this->actingAs($user)->get('/dashboard')->assertSee('Buka Dashboard F&amp;B', false)->assertSee('Dashboard Salon segera hadir');
-        $this->actingAs($user)->get("/dashboard/outlet/{$fnb->id}/buka")->assertRedirect('http://127.0.0.1:8001/auth/sso/redirect');
+        $this->actingAs($user)->get("/dashboard/outlet/{$fnb->id}/buka")->assertRedirect('http://127.0.0.1:8001/auth/sso/redirect?outlet=' . $fnb->id);
         $this->actingAs($user)->get("/dashboard/outlet/{$salon->id}/buka")->assertNotFound();
         $this->actingAs(User::factory()->create())->get("/dashboard/outlet/{$fnb->id}/buka")->assertNotFound();
     }

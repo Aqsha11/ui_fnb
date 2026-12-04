@@ -92,7 +92,8 @@ class OutletController extends Controller
 
         abort_unless(is_array($app), 404);
 
-        return redirect()->away($app['url'] . $app['entry_path']);
+        // ?outlet= dibawa aplikasi tujuan melewati SSO untuk menyiapkan & mengaktifkan outlet ini.
+        return redirect()->away($app['url'] . $app['entry_path'] . '?' . http_build_query(['outlet' => $outlet->id]));
     }
 
     public function destroy(Request $request, int $outlet): RedirectResponse
