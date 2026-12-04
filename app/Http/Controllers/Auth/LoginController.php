@@ -49,7 +49,7 @@ class LoginController extends Controller
 
             throw ValidationException::withMessages([
                 'email' => $googleOnly
-                    ? 'Akun ini terdaftar dengan Google. Silakan gunakan tombol "Masuk dengan Google".'
+                    ? 'Akun ini terdaftar dengan Google. Gunakan tombol "Masuk dengan Google", atau buat kata sandi lewat "Lupa kata sandi?".'
                     : 'Email atau kata sandi salah.',
             ]);
         }

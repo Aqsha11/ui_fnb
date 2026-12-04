@@ -45,6 +45,13 @@
         <p class="mt-2 text-sm text-ink-500 sm:text-base">Selamat datang kembali. Lanjutkan kelola usaha Anda.</p>
     </div>
 
+    @if (session('status'))
+        <p class="mt-6 flex items-start gap-2.5 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800" role="status">
+            <svg class="mt-0.5 size-5 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-check-circle"></use></svg>
+            {{ session('status') }}
+        </p>
+    @endif
+
     @if ($googleEnabled)
         @include('partials.auth.google-button', ['label' => 'Masuk dengan Google', 'from' => 'login'])
 
@@ -75,7 +82,10 @@
         </div>
 
         <div>
-            <label for="password" class="{{ $label }}">Kata sandi</label>
+            <div class="flex items-center justify-between gap-3">
+                <label for="password" class="{{ $label }}">Kata sandi</label>
+                <a href="{{ route('password.request') }}" class="mb-1.5 text-xs font-bold text-brand-600 hover:text-brand-700">Lupa kata sandi?</a>
+            </div>
             <div class="relative">
                 <svg class="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true"><use href="#i-lock"></use></svg>
                 <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••"

@@ -40,7 +40,7 @@ class LoginTest extends TestCase
         User::factory()->create(['email' => 'sari@gmail.com', 'password' => null, 'google_id' => 'g-1']);
 
         $this->from('/login')->post('/login', ['email' => 'sari@gmail.com', 'password' => 'apapun123'])
-            ->assertSessionHasErrors(['email' => 'Akun ini terdaftar dengan Google. Silakan gunakan tombol "Masuk dengan Google".']);
+            ->assertSessionHasErrors(['email' => 'Akun ini terdaftar dengan Google. Gunakan tombol "Masuk dengan Google", atau buat kata sandi lewat "Lupa kata sandi?".']);
     }
 
     public function test_login_is_rate_limited(): void
