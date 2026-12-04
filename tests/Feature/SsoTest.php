@@ -94,6 +94,47 @@ class SsoTest extends TestCase
             ->assertSee('Izinkan Aplikasi Mitra?');
     }
 
+    public function test_kasir_app_public_client_uses_pkce_with_custom_scheme(): void
+    {
+        $redirect = 'id.pabalu.kasir:/oauth/callback';
+        $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient('Pabalu Kasir', [$redirect], confidential: false);
+        $this->assertNull($client->secret);
+
+        $verifier = str_repeat('a1b2c3d4', 8);
+        $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+        $user = User::factory()->create();
+
+        $query = http_build_query([
+            'client_id' => $client->getKey(), 'redirect_uri' => $redirect, 'response_type' => 'code', 'scope' => '',
+            'state' => 'kasir-1', 'code_challenge' => $challenge, 'code_challenge_method' => 'S256',
+        ]);
+
+        // Client publik tanpa PKCE ditolak.
+        $this->actingAs($user)->get('/oauth/authorize?' . str_replace('&code_challenge=' . $challenge . '&code_challenge_method=S256', '', $query))
+            ->assertStatus(400);
+
+        $location = $this->actingAs($user)->get('/oauth/authorize?' . $query)->assertRedirect()->headers->get('Location');
+        $this->assertStringStartsWith($redirect . '?', $location);
+        parse_str(parse_url($location, PHP_URL_QUERY), $params);
+
+        // Kode tidak bisa ditukar tanpa code_verifier yang benar.
+        $this->post('/oauth/token', [
+            'grant_type' => 'authorization_code', 'client_id' => $client->getKey(), 'redirect_uri' => $redirect,
+            'code' => $params['code'], 'code_verifier' => str_repeat('salah', 10),
+        ])->assertStatus(400);
+
+        $location = $this->actingAs($user)->get('/oauth/authorize?' . $query)->headers->get('Location');
+        parse_str(parse_url($location, PHP_URL_QUERY), $params);
+
+        $token = $this->post('/oauth/token', [
+            'grant_type' => 'authorization_code', 'client_id' => $client->getKey(), 'redirect_uri' => $redirect,
+            'code' => $params['code'], 'code_verifier' => $verifier,
+        ])->assertOk()->json('access_token');
+
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', 'Bearer ' . $token)->getJson('/api/user')->assertOk()->assertJsonPath('email', $user->email);
+    }
+
     public function test_api_user_requires_token(): void
     {
         $this->getJson('/api/user')->assertUnauthorized();
