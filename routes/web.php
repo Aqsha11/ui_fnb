@@ -1,6 +1,13 @@
 <?php
 
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Dashboard\OutletController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\Sso\SsoLogoutController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('img/lgo.png', function () {
@@ -15,6 +22,37 @@ Route::get('img/lgo.png', function () {
 })->name('public.logo');
 
 Route::view('/', 'public.home')->name('home');
+
+Route::middleware('guest')->group(function () {
+    Route::get('login', [LoginController::class, 'create'])->name('login');
+    Route::post('login', [LoginController::class, 'store'])->name('login.store');
+
+    Route::get('register', [RegisterController::class, 'create'])->name('register');
+    Route::post('register', [RegisterController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
+
+    Route::get('auth/google/redirect', [GoogleController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('email/verifikasi', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('email/verifikasi/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('email/verifikasi/kirim-ulang', [EmailVerificationController::class, 'send'])
+        ->middleware('throttle:6,1')->name('verification.send');
+
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('dashboard/outlet/tambah', [OutletController::class, 'create'])->name('outlets.create');
+    Route::post('dashboard/outlet', [OutletController::class, 'store'])->name('outlets.store');
+    Route::delete('dashboard/outlet/{outlet}', [OutletController::class, 'destroy'])->whereNumber('outlet')->name('outlets.destroy');
+    Route::get('dashboard/outlet/{outlet}/buka', [OutletController::class, 'open'])
+        ->whereNumber('outlet')->middleware('verified')->name('outlets.open');
+});
+
+// Logout SSO untuk aplikasi Pabalu lain (PABALU_SSO_LOGOUT_URL di aplikasi klien).
+Route::get('sso/logout', SsoLogoutController::class)->name('sso.logout');
 
 Route::get('/{section}', [PublicPageController::class, 'section'])
     ->whereIn('section', ['produk', 'fitur', 'solusi', 'harga', 'resources'])

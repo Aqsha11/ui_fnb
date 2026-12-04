@@ -22,6 +22,15 @@
 
         @include('partials.public.navbar')
 
+        @if (session('status'))
+            <div class="border-b border-emerald-100 bg-emerald-50" role="status">
+                <div class="container-pabalu flex items-center gap-3 py-3 text-sm font-semibold text-emerald-800">
+                    <svg class="size-5 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-check-circle"></use></svg>
+                    {{ session('status') }}
+                </div>
+            </div>
+        @endif
+
         <main id="main-content">
             @yield('content')
         </main>

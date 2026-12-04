@@ -91,11 +91,29 @@
         </nav>
 
         <div class="hidden items-center gap-2 lg:flex">
-            <a href="{{ url('/login') }}" class="{{ $btnGhost }}">Login</a>
-            <a href="{{ url('/register') }}" class="{{ $btnPrimary }}">
-                Register
-                <svg class="size-4" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-            </a>
+            @auth
+                <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2.5 rounded-full border border-ink-100 py-1 pl-1 pr-4 text-sm font-semibold text-ink-800 transition hover:border-brand-200 hover:text-brand-600">
+                    @if (auth()->user()->avatar)
+                        <img src="{{ auth()->user()->avatar }}" alt="" class="size-8 rounded-full object-cover" referrerpolicy="no-referrer">
+                    @else
+                        <span class="grid size-8 place-items-center rounded-full bg-brand-50 font-display text-xs font-extrabold text-brand-600">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                    @endif
+                    <span class="max-w-[10rem] truncate">Dashboard</span>
+                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="{{ $btnGhost }}">
+                        <svg class="size-4" aria-hidden="true"><use href="#i-logout"></use></svg>
+                        Keluar
+                    </button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" class="{{ $btnGhost }}">Login</a>
+                <a href="{{ route('register') }}" class="{{ $btnPrimary }}">
+                    Register
+                    <svg class="size-4" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </a>
+            @endauth
         </div>
 
         <button
@@ -145,8 +163,20 @@
             </a>
 
             <div class="mt-5 grid gap-2.5">
-                <a href="{{ url('/login') }}" class="inline-flex items-center justify-center rounded-full border border-ink-200 px-5 py-3 text-sm font-bold text-ink-700">Login</a>
-                <a href="{{ url('/register') }}" class="{{ $btnPrimary }} w-full px-5 py-3">Register</a>
+                @auth
+                    <p class="text-center text-sm text-ink-500">Masuk sebagai <span class="font-bold text-ink-800">{{ auth()->user()->name }}</span></p>
+                    <a href="{{ route('dashboard') }}" class="{{ $btnPrimary }} w-full px-5 py-3">Buka Dashboard</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-ink-200 px-5 py-3 text-sm font-bold text-ink-700">
+                            <svg class="size-4" aria-hidden="true"><use href="#i-logout"></use></svg>
+                            Keluar
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center rounded-full border border-ink-200 px-5 py-3 text-sm font-bold text-ink-700">Login</a>
+                    <a href="{{ route('register') }}" class="{{ $btnPrimary }} w-full px-5 py-3">Register</a>
+                @endauth
             </div>
         </div>
     </div>
