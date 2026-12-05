@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -55,9 +56,22 @@ class LoginController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+
+        if ($request->user()->isDeactivated()) {
+            Auth::logout();
+
+            throw ValidationException::withMessages(['email' => EnsureUserIsActive::MESSAGE]);
+        }
+
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(self::home($request->user()));
+    }
+
+    /** Halaman awal setelah masuk: super admin ke panel admin. */
+    public static function home(User $user): string
+    {
+        return $user->isSuperAdmin() ? route('admin.dashboard') : route('dashboard');
     }
 
     public function destroy(Request $request): RedirectResponse

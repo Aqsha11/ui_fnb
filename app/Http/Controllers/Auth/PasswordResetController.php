@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
-use Laravel\Passport\Passport;
 
 /**
  * Lupa kata sandi Akun Pabalu. pabalu.id adalah satu-satunya sumber akun (SSO), jadi reset
@@ -83,9 +82,7 @@ class PasswordResetController extends Controller
                 ])->save();
 
                 // Akhiri sesi SSO di aplikasi Pabalu lain: access & refresh token OAuth lama dicabut.
-                $tokenIds = $user->tokens()->pluck('id');
-                $user->tokens()->update(['revoked' => true]);
-                Passport::refreshToken()->newQuery()->whereIn('access_token_id', $tokenIds)->update(['revoked' => true]);
+                $user->revokeOAuthTokens();
 
                 event(new PasswordReset($user));
             }

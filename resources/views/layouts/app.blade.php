@@ -18,6 +18,12 @@
                 ['label' => 'Ringkasan', 'icon' => 'i-chart', 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
                 ['label' => 'Tambah Outlet', 'icon' => 'i-layers', 'href' => route('outlets.create'), 'active' => request()->routeIs('outlets.*')],
             ];
+            $adminItems = $user->isSuperAdmin() ? [
+                ['label' => 'Panel Admin', 'icon' => 'i-shield', 'href' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard')],
+                ['label' => 'Pengguna', 'icon' => 'i-users', 'href' => route('admin.users.index'), 'active' => request()->routeIs('admin.users.*')],
+                ['label' => 'Role & Hak Akses', 'icon' => 'i-lock', 'href' => route('admin.roles.index'), 'active' => request()->routeIs('admin.roles.*')],
+                ['label' => 'Jenis Outlet', 'icon' => 'i-store', 'href' => route('admin.outlet-types.index'), 'active' => request()->routeIs('admin.outlet-types.*')],
+            ] : [];
             $initial = mb_strtoupper(mb_substr($user->name, 0, 1));
         @endphp
 
@@ -39,6 +45,19 @@
                             {{ $item['label'] }}
                         </a>
                     @endforeach
+
+                    @if ($adminItems)
+                        <p class="px-3 pb-2 pt-5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-400">Super admin</p>
+                        @foreach ($adminItems as $item)
+                            <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
+                                class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition {{ $item['active'] ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900' }}">
+                                <span class="grid size-8 place-items-center rounded-lg {{ $item['active'] ? 'bg-brand-600 text-white' : 'bg-ink-50 text-ink-500' }}">
+                                    <svg class="size-4" aria-hidden="true"><use href="#{{ $item['icon'] }}"></use></svg>
+                                </span>
+                                {{ $item['label'] }}
+                            </a>
+                        @endforeach
+                    @endif
                 </nav>
 
                 <div class="m-4 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-700 p-4 text-white">
@@ -83,7 +102,7 @@
                         </form>
                     </div>
                     <nav class="flex gap-2 overflow-x-auto px-5 pb-3" aria-label="Navigasi dashboard">
-                        @foreach ($navItems as $item)
+                        @foreach (array_merge($navItems, $adminItems) as $item)
                             <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
                                 class="inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold {{ $item['active'] ? 'bg-brand-600 text-white' : 'bg-ink-50 text-ink-600' }}">
                                 <svg class="size-3.5" aria-hidden="true"><use href="#{{ $item['icon'] }}"></use></svg>
@@ -100,6 +119,13 @@
                                 <svg class="size-5 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-check-circle"></use></svg>
                                 {{ session('status') }}
                             </div>
+                        @endif
+
+                        {{-- Error aksi (bukan error isian form) ditampilkan di atas halaman. --}}
+                        @if ($errors->any())
+                            @foreach (collect(['role', 'type', 'active'])->flatMap(fn ($key) => $errors->get($key)) as $message)
+                                <div class="mb-6 flex items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700" role="alert">{{ $message }}</div>
+                            @endforeach
                         @endif
 
                         @yield('content')

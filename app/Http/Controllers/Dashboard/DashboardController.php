@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Support\OutletTypes;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,7 @@ class DashboardController extends Controller
         return view('dashboard.index', [
             'user' => $user,
             'outlets' => $outlets,
-            'types' => config('outlets.types'),
+            'types' => OutletTypes::active(),
             'typeCount' => $outlets->pluck('type')->unique()->count(),
         ]);
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Support\OutletTypes;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,7 +13,7 @@ class OutletController extends Controller
 {
     public function create(Request $request): View
     {
-        $types = config('outlets.types');
+        $types = OutletTypes::active();
         $selected = $request->query('jenis');
 
         // Langkah 1: pilih jenis outlet. Langkah 2: isi detail sesuai jenis.
@@ -39,7 +40,7 @@ class OutletController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $types = config('outlets.types');
+        $types = OutletTypes::active();
 
         $request->merge([
             'phone' => $request->filled('phone') ? preg_replace('/[\s\-().]/', '', (string) $request->input('phone')) : null,

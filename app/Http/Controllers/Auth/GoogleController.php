@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,6 +50,10 @@ class GoogleController extends Controller
         $user = User::where('google_id', $googleUser->getId())->first()
             ?? User::where('email', strtolower($googleUser->getEmail()))->first();
 
+        if ($user?->isDeactivated()) {
+            return redirect()->route('login')->withErrors(['google' => EnsureUserIsActive::MESSAGE]);
+        }
+
         $isNew = ! $user;
 
         if ($isNew) {
@@ -66,7 +71,7 @@ class GoogleController extends Controller
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'))->with('status', $isNew
+        return redirect()->intended(LoginController::home($user))->with('status', $isNew
             ? 'Akun berhasil dibuat dengan Google. Selamat datang di Pabalu, ' . $user->name . '!'
             : 'Selamat datang kembali, ' . $user->name . '!');
     }

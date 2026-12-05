@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\OutletTypes;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +18,7 @@ class RegisterController extends Controller
     public function create(): View
     {
         return view('auth.register', [
-            'businessTypes' => collect(config('outlets.types'))->map(fn (array $type) => $type['label'])->all(),
+            'businessTypes' => collect(OutletTypes::active())->map(fn (array $type) => $type['label'])->all(),
             'googleEnabled' => filled(config('services.google.client_id')),
         ]);
     }
@@ -32,7 +33,7 @@ class RegisterController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'business_name' => ['required', 'string', 'max:100'],
-            'business_type' => ['required', Rule::in(array_keys(config('outlets.types')))],
+            'business_type' => ['required', Rule::in(array_keys(OutletTypes::active()))],
             'phone' => ['required', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
