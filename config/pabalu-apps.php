@@ -21,6 +21,13 @@
 */
 
 return [
+    /*
+    | Domain bersama untuk cookie penanda sesi (mis. .pabalu.id), agar aplikasi di subdomain ikut keluar /
+    | berganti akun saat akun di pabalu.id berganti. Kosong = nonaktif (mis. lokal: beda host).
+    | Lihat App\Http\Middleware\ShareSsoSession.
+    */
+    'session_cookie_domain' => env('PABALU_SSO_COOKIE_DOMAIN'),
+
     'apps' => [
         'fnb' => [
             'name' => 'Pabalu F&B',

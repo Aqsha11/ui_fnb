@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\ShareSsoSession;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,7 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [EnsureUserIsActive::class]);
+        $middleware->web(append: [ShareSsoSession::class, EnsureUserIsActive::class]);
+        // Dibaca aplikasi Pabalu lain di subdomain: tidak dienkripsi (isinya hanya id akun, lihat ShareSsoSession).
+        $middleware->encryptCookies(except: [ShareSsoSession::COOKIE]);
         $middleware->alias(['super-admin' => EnsureSuperAdmin::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
