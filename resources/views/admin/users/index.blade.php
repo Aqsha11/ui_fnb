@@ -3,20 +3,13 @@
 @section('title', 'Pengguna')
 
 @section('content')
-    @include('admin._header', ['title' => 'Pengguna', 'subtitle' => 'Semua Akun Pabalu. Atur role, status super admin, dan aktif/nonaktif akun.'])
+    @include('admin._header', ['title' => 'Pengguna', 'subtitle' => 'Semua Akun Pabalu. Atur status super admin dan aktif/nonaktif akun.'])
 
     @php $input = 'rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100'; @endphp
 
     <form method="GET" action="{{ route('admin.users.index') }}" class="mt-6 flex flex-col gap-3 sm:flex-row">
         <label class="sr-only" for="q">Cari</label>
         <input id="q" name="q" type="search" value="{{ $filters['q'] }}" placeholder="Cari nama, email, atau nama usaha" class="{{ $input }} flex-1">
-        <label class="sr-only" for="role">Role</label>
-        <select id="role" name="role" class="{{ $input }}">
-            <option value="">Semua role</option>
-            @foreach ($roles as $role)
-                <option value="{{ $role->slug }}" @selected($filters['role'] === $role->slug)>{{ $role->name }}</option>
-            @endforeach
-        </select>
         <label class="sr-only" for="status">Status</label>
         <select id="status" name="status" class="{{ $input }}">
             <option value="">Semua status</option>
@@ -33,7 +26,7 @@
                 <tr>
                     <th scope="col" class="px-5 py-3">Pengguna</th>
                     <th scope="col" class="px-5 py-3">Usaha</th>
-                    <th scope="col" class="px-5 py-3">Role</th>
+                    <th scope="col" class="px-5 py-3">Akses</th>
                     <th scope="col" class="px-5 py-3 text-center">Outlet</th>
                     <th scope="col" class="px-5 py-3">Status</th>
                     <th scope="col" class="px-5 py-3"><span class="sr-only">Aksi</span></th>
@@ -48,9 +41,10 @@
                         </td>
                         <td class="px-5 py-3">{{ $item->business_name ?: '—' }}</td>
                         <td class="px-5 py-3">
-                            {{ $item->role?->name ?? 'Tanpa role' }}
                             @if ($item->isSuperAdmin())
-                                <span class="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">Super admin</span>
+                                <span class="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">Super admin</span>
+                            @else
+                                Pengguna
                             @endif
                         </td>
                         <td class="px-5 py-3 text-center">{{ $item->outlets_count }}</td>

@@ -5,7 +5,6 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -60,19 +59,6 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         ];
     }
 
-    protected static function booted(): void
-    {
-        // Akun baru adalah pemilik usaha, kecuali super admin menetapkan role lain.
-        static::creating(function (User $user) {
-            $user->role_id ??= Role::owner()?->id;
-        });
-    }
-
-    public function role(): BelongsTo
-    {
-        return $this->belongsTo(Role::class);
-    }
-
     public function isSuperAdmin(): bool
     {
         return (bool) $this->is_super_admin;
@@ -89,12 +75,6 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         $tokenIds = $this->tokens()->pluck('id');
         $this->tokens()->update(['revoked' => true]);
         Passport::refreshToken()->newQuery()->whereIn('access_token_id', $tokenIds)->update(['revoked' => true]);
-    }
-
-    /** @return list<string> hak akses akun ini untuk jenis outlet tsb. (berdasarkan role) */
-    public function permissionsFor(string $outletType): array
-    {
-        return $this->role?->permissionsFor($outletType) ?? [];
     }
 
     public function outlets(): HasMany

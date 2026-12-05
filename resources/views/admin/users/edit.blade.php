@@ -10,16 +10,10 @@
             @csrf
             @method('PUT')
 
-            <div>
-                <label for="role_id" class="mb-1.5 block text-sm font-semibold text-ink-800">Role</label>
-                <select id="role_id" name="role_id" class="block w-full rounded-xl border border-ink-200 bg-white px-3.5 py-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100">
-                    @foreach ($roles as $role)
-                        <option value="{{ $role->id }}" @selected(old('role_id', $user->role_id) == $role->id)>{{ $role->name }}{{ $role->description ? ' — ' . $role->description : '' }}</option>
-                    @endforeach
-                </select>
-                @error('role_id') <p class="mt-1.5 text-xs font-medium text-brand-600">{{ $message }}</p> @enderror
-                <p class="mt-1.5 text-xs text-ink-400">Hak akses role ini per jenis outlet diatur di <a href="{{ route('admin.roles.index') }}" class="font-bold text-brand-600">Role &amp; Hak Akses</a>.</p>
-            </div>
+            <p class="rounded-xl bg-ink-50 px-4 py-3 text-xs leading-relaxed text-ink-500">
+                Role karyawan di outlet (kasir, dapur, manajer, ...) diatur di aplikasi outletnya.
+                <a href="{{ route('admin.apps.index') }}" class="font-bold text-brand-600">Lihat Role &amp; Hak Akses</a>.
+            </p>
 
             <label class="flex items-start gap-3">
                 <input type="hidden" name="active" value="0">
@@ -35,7 +29,7 @@
                 <input type="checkbox" name="is_super_admin" value="1" @checked(old('is_super_admin', $user->isSuperAdmin())) class="mt-0.5 size-4 rounded border-ink-300 accent-brand-600">
                 <span>
                     <span class="block text-sm font-semibold text-ink-800">Super admin</span>
-                    <span class="block text-xs text-ink-500">Bisa membuka panel admin ini dan mengelola semua akun.</span>
+                    <span class="block text-xs text-ink-500">Bisa membuka panel admin ini, dan ikut menjadi super admin di aplikasi Pabalu (mis. fnb.pabalu.id) saat masuk lewat Akun Pabalu.</span>
                 </span>
             </label>
 

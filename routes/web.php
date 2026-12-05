@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\OutletTypeController;
-use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\AppController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\GoogleController;
@@ -61,7 +61,7 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('outlet')->middleware('verified')->name('outlets.open');
 });
 
-// Panel super admin: pengguna, role & hak akses per jenis outlet, jenis outlet yang aktif.
+// Panel super admin: pengguna, jenis outlet yang aktif, dan pintu ke panel admin tiap aplikasi.
 Route::middleware(['auth', 'super-admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('dashboard');
 
@@ -69,12 +69,9 @@ Route::middleware(['auth', 'super-admin'])->prefix('admin')->name('admin.')->gro
     Route::get('pengguna/{user}', [UserController::class, 'edit'])->whereNumber('user')->name('users.edit');
     Route::put('pengguna/{user}', [UserController::class, 'update'])->whereNumber('user')->name('users.update');
 
-    Route::get('role', [RoleController::class, 'index'])->name('roles.index');
-    Route::get('role/tambah', [RoleController::class, 'create'])->name('roles.create');
-    Route::post('role', [RoleController::class, 'store'])->name('roles.store');
-    Route::get('role/{role}', [RoleController::class, 'edit'])->whereNumber('role')->name('roles.edit');
-    Route::put('role/{role}', [RoleController::class, 'update'])->whereNumber('role')->name('roles.update');
-    Route::delete('role/{role}', [RoleController::class, 'destroy'])->whereNumber('role')->name('roles.destroy');
+    // Role & hak akses diatur di panel admin aplikasinya (fnb.pabalu.id, ...), dibuka lewat SSO.
+    Route::get('aplikasi', [AppController::class, 'index'])->name('apps.index');
+    Route::get('aplikasi/{app}/hak-akses', [AppController::class, 'open'])->where('app', '[a-z0-9-]+')->name('apps.open');
 
     Route::get('jenis-outlet', [OutletTypeController::class, 'index'])->name('outlet-types.index');
     Route::patch('jenis-outlet/{type}', [OutletTypeController::class, 'update'])->where('type', '[a-z0-9-]+')->name('outlet-types.update');

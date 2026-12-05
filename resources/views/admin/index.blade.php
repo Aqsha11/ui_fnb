@@ -3,7 +3,7 @@
 @section('title', 'Panel Admin')
 
 @section('content')
-    @include('admin._header', ['title' => 'Panel Admin', 'subtitle' => 'Kelola pengguna, role & hak akses, serta jenis outlet yang tersedia di Pabalu.'])
+    @include('admin._header', ['title' => 'Panel Admin', 'subtitle' => 'Kelola Akun Pabalu dan jenis outlet. Role & hak akses karyawan diatur di panel admin setiap aplikasi.'])
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($stats as $stat)
@@ -53,7 +53,7 @@
                                 <span class="block truncate text-sm font-semibold">{{ $item->name }}</span>
                                 <span class="block truncate text-xs text-ink-400">{{ $item->email }}</span>
                             </span>
-                            <span class="text-xs text-ink-400">{{ $item->role?->name ?? 'Tanpa role' }}</span>
+                            <span class="text-xs text-ink-400">{{ $item->outlets_count }} outlet</span>
                         </a>
                     </li>
                 @empty

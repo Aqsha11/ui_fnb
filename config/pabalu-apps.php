@@ -6,8 +6,14 @@
 |--------------------------------------------------------------------------
 | Outlet dengan jenis yang punya 'app' di config/outlets.php dibuka di aplikasi ini.
 | - url        : alamat aplikasi (produksi: https://fnb.pabalu.id)
-| - entry_path : rute di aplikasi tsb. yang memulai login SSO (Socialite driver "pabalu")
+| - entry_path : rute di aplikasi tsb. yang memulai login SSO (Socialite driver "pabalu");
+|                menerima ?outlet=<id> dan ?next=<path> (tujuan setelah masuk)
+| - admin_path : halaman role & hak akses di panel super admin aplikasi tsb.
+|                Super admin pabalu.id diarahkan ke sana; status super admin ikut lewat SSO.
 | Host dari setiap url juga diizinkan sebagai tujuan redirect setelah logout SSO.
+|
+| Menambah aplikasi baru (mis. retail.pabalu.id): tambahkan entri di sini, lalu isi 'app' => 'retail'
+| pada jenis outlet terkait di config/outlets.php.
 */
 
 return [
@@ -16,6 +22,7 @@ return [
             'name' => 'Pabalu F&B',
             'url' => rtrim((string) env('PABALU_FNB_URL', 'https://fnb.pabalu.id'), '/'),
             'entry_path' => '/auth/sso/redirect',
+            'admin_path' => '/admin/roles',
         ],
     ],
 ];

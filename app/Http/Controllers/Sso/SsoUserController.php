@@ -10,14 +10,14 @@ use Illuminate\Http\Request;
 
 /**
  * GET /api/user — profil akun Pabalu untuk aplikasi klien SSO (mis. fnb.pabalu.id).
- * Klien wajib menolak akun dengan email_verified = false. outlets[].permissions = hak akses role
- * akun ini untuk jenis outlet tsb. (diatur super admin).
+ * Klien wajib menolak akun dengan email_verified = false. is_super_admin diatur di panel admin
+ * pabalu.id; role & hak akses karyawan diatur di aplikasi masing-masing.
  */
 class SsoUserController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
-        $user = $request->user()->load('role.grants');
+        $user = $request->user();
 
         if ($user->isDeactivated()) {
             return response()->json(['message' => 'Akun Pabalu ini dinonaktifkan.'], 403);
@@ -36,7 +36,6 @@ class SsoUserController extends Controller
             'business_name' => $user->business_name,
             'business_type' => $user->business_type,
             'is_super_admin' => $user->isSuperAdmin(),
-            'role' => $user->role ? ['slug' => $user->role->slug, 'name' => $user->role->name] : null,
             'outlets' => $user->outlets()->oldest()->get()->map(fn (Outlet $outlet) => [
                 'id' => (string) $outlet->id,
                 'name' => $outlet->name,
@@ -47,7 +46,6 @@ class SsoUserController extends Controller
                 'phone' => $outlet->phone,
                 'capacity' => $outlet->capacity,
                 'type_active' => ! in_array($outlet->type, $inactiveTypes, true),
-                'permissions' => $user->permissionsFor($outlet->type),
             ])->values(),
         ]);
     }
