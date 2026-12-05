@@ -14,7 +14,7 @@
 @endphp
 
 @section('content')
-    <a href="{{ route('outlets.create') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-500 transition hover:text-brand-600">
+    <a href="{{ route('outlets.create', array_filter(['app' => $app])) }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-500 transition hover:text-brand-600">
         <svg class="size-4 rotate-180" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
         Ganti jenis outlet
     </a>
@@ -31,6 +31,9 @@
         <form method="POST" action="{{ route('outlets.store') }}" class="surface-card grid gap-5 p-6 sm:p-8" novalidate>
             @csrf
             <input type="hidden" name="type" value="{{ $typeKey }}">
+            @if ($app)
+                <input type="hidden" name="app" value="{{ $app }}">
+            @endif
             @error('type') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
 
             <div>
@@ -78,7 +81,7 @@
             </div>
 
             <div class="flex flex-col-reverse gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:justify-end">
-                <a href="{{ route('dashboard') }}" class="btn-outline rounded-xl px-5 py-3">Batal</a>
+                <a href="{{ $app ? config('pabalu-apps.apps.' . $app . '.url') : route('dashboard') }}" class="btn-outline rounded-xl px-5 py-3">Batal</a>
                 <button type="submit" class="btn-primary rounded-xl px-6 py-3">
                     Simpan outlet
                     <svg class="size-4" aria-hidden="true"><use href="#i-arrow-right"></use></svg>

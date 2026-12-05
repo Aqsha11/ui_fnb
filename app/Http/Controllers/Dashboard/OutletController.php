@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Support\OutletQuota;
 use App\Support\OutletTypes;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -11,25 +13,37 @@ use Illuminate\Validation\Rule;
 
 class OutletController extends Controller
 {
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
-        $types = OutletTypes::active();
+        $user = $request->user();
+        $app = $this->appFilter($request);
+        $types = $this->typesFor($app);
+        $quotas = $this->quotas($user, $types);
         $selected = $request->query('jenis');
 
         // Langkah 1: pilih jenis outlet. Langkah 2: isi detail sesuai jenis.
         if (! is_string($selected) || ! array_key_exists($selected, $types)) {
             return view('dashboard.outlets.choose-type', [
                 'types' => $types,
-                'suggested' => $request->user()->business_type,
+                'suggested' => $user->business_type,
+                'quotas' => $quotas,
+                'app' => $app,
+                'appConfig' => $app ? config('pabalu-apps.apps.' . $app) : null,
             ]);
         }
 
-        $user = $request->user();
+        $quota = $quotas[$types[$selected]['app'] ?? ''] ?? null;
+        if ($quota !== null && ! $quota['can_add']) {
+            return redirect()->route('outlets.create', array_filter(['app' => $app]))->withErrors(['type' => $quota['message']]);
+        }
+
         $isFirst = ! $user->outlets()->exists();
 
         return view('dashboard.outlets.create', [
             'typeKey' => $selected,
             'type' => $types[$selected],
+            'app' => $app,
+            'quota' => $quota,
             'defaults' => [
                 // Prefill dari data register untuk outlet pertama.
                 'name' => $isFirst && $user->business_type === $selected ? $user->business_name : null,
@@ -40,7 +54,8 @@ class OutletController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $types = OutletTypes::active();
+        $app = $this->appFilter($request);
+        $types = $this->typesFor($app);
 
         $request->merge([
             'phone' => $request->filled('phone') ? preg_replace('/[\s\-().]/', '', (string) $request->input('phone')) : null,
@@ -74,12 +89,56 @@ class OutletController extends Controller
             'capacity' => strtolower($capacity['label'] ?? 'kapasitas'),
         ]);
 
+        // Batas paket dicek di aplikasinya sebelum outlet dibuat (lihat App\Support\OutletQuota).
+        if (filled($type['app'] ?? null)) {
+            $quota = OutletQuota::check($request->user(), $type['app']);
+
+            if ($quota !== null && ! $quota['can_add']) {
+                return back()->withInput()->withErrors(['type' => $quota['message']]);
+            }
+        }
+
         $outlet = $request->user()->outlets()->create($data);
 
-        $app = config('pabalu-apps.apps.' . ($type['app'] ?? ''));
+        $appConfig = config('pabalu-apps.apps.' . ($type['app'] ?? ''));
+
+        // Datang dari aplikasinya (mis. "Tambah outlet" di fnb.pabalu.id): langsung kembali ke sana, outlet baru aktif.
+        if ($app !== null && $appConfig && $request->user()->hasVerifiedEmail()) {
+            return redirect()->route('outlets.open', $outlet->id);
+        }
+
+        $app = $appConfig;
 
         return redirect()->route('dashboard')->with('status', 'Outlet "' . $outlet->name . '" berhasil ditambahkan.'
             . ($app ? ' Klik "Buka Dashboard" pada kartunya untuk masuk ke ' . $app['name'] . '.' : ''));
+    }
+
+    /** ?app=fnb: hanya jenis outlet aplikasi tsb. (datang dari tombol "Tambah outlet" di aplikasinya). */
+    private function appFilter(Request $request): ?string
+    {
+        $app = $request->input('app');
+
+        return is_string($app) && is_array(config('pabalu-apps.apps.' . $app)) ? $app : null;
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    private function typesFor(?string $app): array
+    {
+        $types = OutletTypes::active();
+
+        return $app === null ? $types : array_filter($types, fn (array $type) => ($type['app'] ?? null) === $app);
+    }
+
+    /**
+     * Kuota setiap aplikasi yang dipakai jenis-jenis ini (null = tidak diketahui, boleh lanjut).
+     *
+     * @param  array<string, array<string, mixed>>  $types
+     * @return array<string, ?array<string, mixed>>
+     */
+    private function quotas(User $user, array $types): array
+    {
+        return collect($types)->pluck('app')->filter()->unique()
+            ->mapWithKeys(fn (string $app) => [$app => OutletQuota::check($user, $app)])->all();
     }
 
     /**
