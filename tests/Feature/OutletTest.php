@@ -13,7 +13,7 @@ class OutletTest extends TestCase
 
     public function test_dashboard_shows_empty_state_with_suggested_type(): void
     {
-        $user = User::factory()->create(['business_name' => 'Warung Bu Sari', 'business_type' => 'warung-makan']);
+        $user = User::factory()->create(['business_name' => 'Warung Bu Sari', 'business_type' => 'fnb']);
 
         $this->actingAs($user)->get('/dashboard')
             ->assertOk()
@@ -90,7 +90,7 @@ class OutletTest extends TestCase
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
-        $outlet = $owner->outlets()->create(['name' => 'Kafe A', 'type' => 'kafe-coffee-shop']);
+        $outlet = $owner->outlets()->create(['name' => 'Kafe A', 'type' => 'fnb']);
 
         $this->actingAs($other)->delete('/dashboard/outlet/' . $outlet->id)->assertNotFound();
         $this->assertDatabaseHas('outlets', ['id' => $outlet->id]);

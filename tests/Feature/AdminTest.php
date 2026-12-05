@@ -146,8 +146,8 @@ class AdminTest extends TestCase
     {
         $user = User::factory()->create();
         $user->forceFill(['is_super_admin' => true])->save();
-        $user->outlets()->create(['name' => 'Warung Budi', 'type' => 'warung-makan']);
-        OutletTypes::setActive('warung-makan', false);
+        $user->outlets()->create(['name' => 'Warung Budi', 'type' => 'fnb']);
+        OutletTypes::setActive('fnb', false);
 
         Passport::actingAs($user);
         $this->getJson('/api/user')

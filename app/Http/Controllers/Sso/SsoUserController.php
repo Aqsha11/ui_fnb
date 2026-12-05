@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Sso;
 
 use App\Http\Controllers\Controller;
 use App\Models\Outlet;
+use App\Support\OutletPush;
 use App\Support\OutletTypes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,15 +37,7 @@ class SsoUserController extends Controller
             'business_name' => $user->business_name,
             'business_type' => $user->business_type,
             'is_super_admin' => $user->isSuperAdmin(),
-            'outlets' => $user->outlets()->oldest()->get()->map(fn (Outlet $outlet) => [
-                'id' => (string) $outlet->id,
-                'name' => $outlet->name,
-                'type' => $outlet->type,
-                'app' => $outlet->typeConfig()['app'] ?? null,
-                'city' => $outlet->city,
-                'address' => $outlet->address,
-                'phone' => $outlet->phone,
-                'capacity' => $outlet->capacity,
+            'outlets' => $user->outlets()->oldest()->get()->map(fn (Outlet $outlet) => OutletPush::payload($outlet) + [
                 'type_active' => ! in_array($outlet->type, $inactiveTypes, true),
             ])->values(),
         ]);

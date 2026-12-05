@@ -37,8 +37,8 @@ class SsoTest extends TestCase
     public function test_full_authorization_code_flow_for_first_party_app(): void
     {
         $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient('Pabalu F&B', [self::CALLBACK]);
-        $user = User::factory()->create(['business_name' => 'Kafe Senja', 'business_type' => 'kafe-coffee-shop']);
-        $user->outlets()->create(['name' => 'Kafe Senja Pusat', 'type' => 'kafe-coffee-shop', 'capacity' => 10]);
+        $user = User::factory()->create(['business_name' => 'Kafe Senja', 'business_type' => 'fnb']);
+        $user->outlets()->create(['name' => 'Kafe Senja Pusat', 'type' => 'fnb', 'capacity' => 10]);
 
         // Aplikasi pihak pertama: langsung diteruskan ke callback tanpa layar persetujuan.
         $response = $this->actingAs($user)->get('/oauth/authorize?' . $this->authorizeQuery($client->getKey()));
@@ -66,7 +66,7 @@ class SsoTest extends TestCase
                 'email' => $user->email,
                 'email_verified' => true,
                 'business_name' => 'Kafe Senja',
-                'outlets' => [['name' => 'Kafe Senja Pusat', 'type' => 'kafe-coffee-shop', 'app' => 'fnb', 'capacity' => 10]],
+                'outlets' => [['name' => 'Kafe Senja Pusat', 'type' => 'fnb', 'app' => 'fnb', 'capacity' => 10]],
             ])
             ->assertJsonMissingPath('password');
     }
@@ -146,7 +146,7 @@ class SsoTest extends TestCase
     public function test_open_fnb_outlet_redirects_to_fnb_app(): void
     {
         $user = User::factory()->create();
-        $fnb = $user->outlets()->create(['name' => 'Warung A', 'type' => 'warung-makan']);
+        $fnb = $user->outlets()->create(['name' => 'Warung A', 'type' => 'fnb']);
         $salon = $user->outlets()->create(['name' => 'Salon B', 'type' => 'salon']);
 
         $this->actingAs($user)->get('/dashboard')->assertSee('Buka Dashboard F&amp;B', false)->assertSee('Dashboard Salon segera hadir');
@@ -158,7 +158,7 @@ class SsoTest extends TestCase
     public function test_unverified_user_must_verify_before_opening_fnb(): void
     {
         $user = User::factory()->unverified()->create();
-        $outlet = $user->outlets()->create(['name' => 'Warung A', 'type' => 'warung-makan']);
+        $outlet = $user->outlets()->create(['name' => 'Warung A', 'type' => 'fnb']);
 
         $this->actingAs($user)->get('/dashboard')->assertSee('Verifikasi email Anda.');
         $this->actingAs($user)->get("/dashboard/outlet/{$outlet->id}/buka")->assertRedirect('/email/verifikasi');
@@ -170,7 +170,7 @@ class SsoTest extends TestCase
         Notification::fake();
 
         $this->post('/register', [
-            'name' => 'Budi', 'phone' => '081234567890', 'business_name' => 'Warung Budi', 'business_type' => 'warung-makan',
+            'name' => 'Budi', 'phone' => '081234567890', 'business_name' => 'Warung Budi', 'business_type' => 'fnb',
             'email' => 'budi@example.com', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'terms' => '1',
         ])->assertRedirect('/dashboard');
 

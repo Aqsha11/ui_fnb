@@ -14,9 +14,17 @@
 @endphp
 
 @section('content')
-    <a href="{{ route('outlets.create', $filter) }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-500 transition hover:text-brand-600">
+    @php
+        // Satu-satunya jenis di aplikasi ini (mis. F&B): tidak ada jenis lain untuk dipilih.
+        [$backUrl, $backLabel] = match (true) {
+            $returnTo !== null => [$returnTo, 'Kembali ke ' . config('pabalu-apps.apps.' . $type['app'] . '.name')],
+            $singleType => [route('dashboard'), 'Kembali ke dashboard'],
+            default => [route('outlets.create', $filter), 'Ganti jenis outlet'],
+        };
+    @endphp
+    <a href="{{ $backUrl }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-500 transition hover:text-brand-600">
         <svg class="size-4 rotate-180" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-        Ganti jenis outlet
+        {{ $backLabel }}
     </a>
 
     <div class="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -80,6 +88,60 @@
                 @error('address') <p id="address-error" class="{{ $error }}">{{ $message }}</p> @enderror
             </div>
 
+            @if (($type['form'] ?? null) === 'fnb')
+                @php $services = old('service_types', ['dine_in', 'takeaway']); @endphp
+                <fieldset class="grid gap-5 border-t border-ink-100 pt-5">
+                    <legend class="sr-only">Operasional outlet</legend>
+                    <div>
+                        <p class="text-sm font-bold text-ink-900">Operasional</p>
+                        <p class="mt-0.5 text-xs text-ink-500">Sama dengan pengaturan outlet di {{ config('pabalu-apps.apps.' . $type['app'] . '.name') }}. Pajak, dapur, metode bayar &amp; struk diatur di sana.</p>
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div>
+                            <label for="opens_at" class="{{ $label }}">Jam buka {!! $optional !!}</label>
+                            <input id="opens_at" name="opens_at" type="time" value="{{ old('opens_at') }}"
+                                class="{{ $field }} px-4 {{ $fieldState('opens_at') }}" @error('opens_at') aria-invalid="true" aria-describedby="opens_at-error" @enderror>
+                            @error('opens_at') <p id="opens_at-error" class="{{ $error }}">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="closes_at" class="{{ $label }}">Jam tutup {!! $optional !!}</label>
+                            <input id="closes_at" name="closes_at" type="time" value="{{ old('closes_at') }}"
+                                class="{{ $field }} px-4 {{ $fieldState('closes_at') }}" @error('closes_at') aria-invalid="true" aria-describedby="closes_at-error" @enderror>
+                            @error('closes_at') <p id="closes_at-error" class="{{ $error }}">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="{{ $label }}" id="service-label">Jenis layanan</p>
+                        <div class="grid gap-2 sm:grid-cols-3" role="group" aria-labelledby="service-label" @error('service_types') aria-describedby="service_types-error" @enderror>
+                            @foreach (\App\Models\Outlet::SERVICE_TYPES as $value => $service)
+                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 bg-white p-3 transition hover:border-ink-300 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+                                    <input type="checkbox" name="service_types[]" value="{{ $value }}" @checked(in_array($value, (array) $services, true))
+                                        class="mt-0.5 size-4 rounded border-ink-300 text-brand-600 focus:ring-brand-500">
+                                    <span>
+                                        <span class="block text-sm font-semibold text-ink-900">{{ $service['label'] }}</span>
+                                        <span class="block text-xs text-ink-500">{{ $service['desc'] }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('service_types') <p id="service_types-error" class="{{ $error }}">{{ $message }}</p> @enderror
+                        @error('service_types.*') <p class="{{ $error }}">{{ $message }}</p> @enderror
+                    </div>
+
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200 bg-white p-4 transition hover:border-ink-300 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+                        <input type="hidden" name="tables_enabled" value="0">
+                        <input type="checkbox" name="tables_enabled" value="1" @checked(old('tables_enabled'))
+                            class="mt-0.5 size-4 rounded border-ink-300 text-brand-600 focus:ring-brand-500">
+                        <span>
+                            <span class="block text-sm font-semibold text-ink-900">Pakai meja</span>
+                            <span class="block text-xs text-ink-500">Untuk layanan makan di tempat: pesanan dicatat per meja. Daftar meja diatur di aplikasi F&amp;B.</span>
+                        </span>
+                    </label>
+                </fieldset>
+            @endif
+
             <div class="flex flex-col-reverse gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:justify-end">
                 <a href="{{ $returnTo ?? route('dashboard') }}" class="btn-outline rounded-xl px-5 py-3">Batal</a>
                 <button type="submit" class="btn-primary rounded-xl px-6 py-3">
@@ -100,7 +162,7 @@
             @if ($app = config('pabalu-apps.apps.' . ($type['app'] ?? '')))
                 <p class="mt-5 flex items-start gap-2.5 rounded-xl bg-white/10 p-3 text-xs leading-relaxed text-ink-200">
                     <svg class="mt-0.5 size-4 shrink-0 text-brand-300" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
-                    Outlet ini dikelola di {{ $app['name'] }} ({{ parse_url($app['url'], PHP_URL_HOST) }}). Setelah disimpan, Anda langsung masuk ke sana tanpa login ulang.
+                    Outlet ini dikelola di {{ $app['name'] }} ({{ parse_url($app['url'], PHP_URL_HOST) }}). Setelah disimpan, datanya langsung dikirim ke sana, dan Anda bisa membukanya tanpa login ulang.
                 </p>
             @endif
 

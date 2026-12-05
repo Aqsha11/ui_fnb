@@ -46,7 +46,7 @@ class RegisterTest extends TestCase
             'name' => 'Budi Santoso',
             'phone' => '0812 3456 7890',
             'business_name' => 'Warung Bu Sari',
-            'business_type' => 'warung-makan',
+            'business_type' => 'fnb',
             'email' => 'Budi@Example.com',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
@@ -54,7 +54,7 @@ class RegisterTest extends TestCase
         ])->assertRedirect('/dashboard')->assertSessionHas('status');
 
         $this->assertAuthenticated();
-        $this->assertDatabaseHas('users', ['email' => 'budi@example.com', 'phone' => '081234567890', 'business_type' => 'warung-makan']);
+        $this->assertDatabaseHas('users', ['email' => 'budi@example.com', 'phone' => '081234567890', 'business_type' => 'fnb']);
     }
 
     public function test_validation_messages_are_in_indonesian(): void

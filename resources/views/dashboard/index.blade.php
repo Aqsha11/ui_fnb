@@ -130,6 +130,20 @@
                                     <dd class="font-semibold text-ink-800">{{ number_format($outlet->capacity, 0, ',', '.') }} {{ $type['capacity']['suffix'] }}</dd>
                                 </div>
                             @endif
+                            @if ($outlet->opens_at && $outlet->closes_at)
+                                <div class="flex gap-1.5 text-ink-500">
+                                    <dt>Jam buka:</dt>
+                                    <dd class="font-semibold text-ink-800">{{ substr($outlet->opens_at, 0, 5) }}–{{ substr($outlet->closes_at, 0, 5) }}</dd>
+                                </div>
+                            @endif
+                            @if ($outlet->service_types)
+                                <div class="flex gap-1.5 text-ink-500">
+                                    <dt>Layanan:</dt>
+                                    <dd class="font-semibold text-ink-800">
+                                        {{ collect($outlet->service_types)->map(fn ($s) => \App\Models\Outlet::SERVICE_TYPES[$s]['label'] ?? $s)->implode(', ') }}{{ $outlet->tables_enabled ? ' · pakai meja' : '' }}
+                                    </dd>
+                                </div>
+                            @endif
                             @if ($outlet->phone)
                                 <div class="flex gap-1.5 text-ink-500">
                                     <dt>Telepon:</dt>

@@ -8,25 +8,20 @@
 | - features : modul yang otomatis aktif untuk jenis ini
 | - capacity : satu isian kapasitas khusus per jenis (opsional, boleh null)
 | - app      : (opsional) kunci di config/pabalu-apps.php; outlet jenis ini dibuka di aplikasi tsb.
+| - form     : (opsional) isian tambahan sesuai aplikasinya: 'fnb' = jam buka-tutup, jenis layanan, pakai meja
 */
 
 return [
     'types' => [
-        'warung-makan' => [
-            'label' => 'Warung Makan',
+        // Warung makan, kafe & usaha kuliner lain: satu jenis, karena di fnb.pabalu.id fiturnya sama.
+        'fnb' => [
+            'label' => 'F&B (Makanan & Minuman)',
             'app' => 'fnb',
+            'form' => 'fnb',
             'icon' => 'i-utensils',
-            'desc' => 'Kasir cepat, mode dapur, dan pengaturan meja.',
-            'features' => ['Kasir Cepat', 'Mode Dapur', 'Sistem Shift', 'Stok Otomatis'],
-            'capacity' => ['label' => 'Jumlah meja', 'suffix' => 'meja', 'placeholder' => '12', 'max' => 500],
-        ],
-        'kafe-coffee-shop' => [
-            'label' => 'Kafe & Coffee Shop',
-            'app' => 'fnb',
-            'icon' => 'i-coffee',
-            'desc' => 'Pesanan minuman, mode dapur/bar, dan etalase menu.',
-            'features' => ['Kasir Cepat', 'Mode Dapur', 'Sistem Shift', 'Etalase Publik'],
-            'capacity' => ['label' => 'Jumlah meja', 'suffix' => 'meja', 'placeholder' => '10', 'max' => 500],
+            'desc' => 'Warung makan, kafe, coffee shop, dan usaha kuliner lainnya.',
+            'features' => ['Kasir Cepat', 'Mode Dapur', 'Pengaturan Meja', 'Sistem Shift', 'Stok Otomatis'],
+            'capacity' => null,
         ],
         'retail-toko' => [
             'label' => 'Retail / Toko',
