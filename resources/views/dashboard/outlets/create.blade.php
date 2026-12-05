@@ -14,7 +14,7 @@
 @endphp
 
 @section('content')
-    <a href="{{ route('outlets.create', array_filter(['app' => $app])) }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-500 transition hover:text-brand-600">
+    <a href="{{ route('outlets.create', $filter) }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-500 transition hover:text-brand-600">
         <svg class="size-4 rotate-180" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
         Ganti jenis outlet
     </a>
@@ -31,9 +31,9 @@
         <form method="POST" action="{{ route('outlets.store') }}" class="surface-card grid gap-5 p-6 sm:p-8" novalidate>
             @csrf
             <input type="hidden" name="type" value="{{ $typeKey }}">
-            @if ($app)
-                <input type="hidden" name="app" value="{{ $app }}">
-            @endif
+            @foreach ($filter as $param => $value)
+                <input type="hidden" name="{{ $param }}" value="{{ $value }}">
+            @endforeach
             @error('type') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
 
             <div>
@@ -81,7 +81,7 @@
             </div>
 
             <div class="flex flex-col-reverse gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:justify-end">
-                <a href="{{ $app ? config('pabalu-apps.apps.' . $app . '.url') : route('dashboard') }}" class="btn-outline rounded-xl px-5 py-3">Batal</a>
+                <a href="{{ $returnTo ?? route('dashboard') }}" class="btn-outline rounded-xl px-5 py-3">Batal</a>
                 <button type="submit" class="btn-primary rounded-xl px-6 py-3">
                     Simpan outlet
                     <svg class="size-4" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
@@ -100,7 +100,7 @@
             @if ($app = config('pabalu-apps.apps.' . ($type['app'] ?? '')))
                 <p class="mt-5 flex items-start gap-2.5 rounded-xl bg-white/10 p-3 text-xs leading-relaxed text-ink-200">
                     <svg class="mt-0.5 size-4 shrink-0 text-brand-300" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
-                    Outlet ini dikelola di {{ $app['name'] }}. Setelah disimpan, buka lewat tombol di dashboard, Anda langsung masuk tanpa login ulang.
+                    Outlet ini dikelola di {{ $app['name'] }} ({{ parse_url($app['url'], PHP_URL_HOST) }}). Setelah disimpan, Anda langsung masuk ke sana tanpa login ulang.
                 </p>
             @endif
 

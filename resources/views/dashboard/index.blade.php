@@ -20,10 +20,19 @@
                 {{ $user->business_name ? 'Kelola outlet ' . $user->business_name . ' dari sini.' : 'Kelola semua outlet usaha Anda dari sini.' }}
             </p>
         </div>
-        <a href="{{ route('outlets.create') }}" class="btn-primary shrink-0 rounded-xl px-5 py-3">
-            <svg class="size-4" aria-hidden="true"><use href="#i-layers"></use></svg>
-            Tambah outlet
-        </a>
+        <div class="flex shrink-0 flex-wrap gap-2">
+            @foreach ($groups as $group)
+                @continue(! $group['config'])
+                <a href="{{ route('outlets.create', ['kategori' => $group['app']]) }}" class="btn-primary rounded-xl px-5 py-3">
+                    <svg class="size-4" aria-hidden="true"><use href="#{{ reset($group['types'])['icon'] }}"></use></svg>
+                    Tambah outlet {{ str_replace('Pabalu ', '', $group['config']['name']) }}
+                </a>
+            @endforeach
+            <a href="{{ route('outlets.create') }}" class="btn-outline rounded-xl px-5 py-3">
+                <svg class="size-4" aria-hidden="true"><use href="#i-layers"></use></svg>
+                Jenis lain
+            </a>
+        </div>
     </div>
 
     @unless ($user->hasVerifiedEmail())
@@ -159,16 +168,28 @@
         <h2 id="type-heading" class="font-display text-lg font-bold">Tambah outlet berdasarkan jenis</h2>
         <p class="mt-1 text-sm text-ink-500">Pilih jenis usaha, fitur kasir langsung disesuaikan.</p>
 
-        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach ($types as $key => $type)
-                <a href="{{ route('outlets.create', ['jenis' => $key]) }}" class="surface-card-hover group flex items-center gap-3 p-4">
-                    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-ink-50 text-ink-500 transition group-hover:bg-brand-600 group-hover:text-white">
-                        <svg class="size-5" aria-hidden="true"><use href="#{{ $type['icon'] }}"></use></svg>
-                    </span>
-                    <span class="min-w-0 flex-1 text-sm font-bold text-ink-800 group-hover:text-brand-600">{{ $type['label'] }}</span>
-                    <svg class="size-4 text-ink-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-                </a>
-            @endforeach
-        </div>
+        @foreach ($groups as $group)
+            <div class="mt-5">
+                <p class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-ink-400">
+                    {{ $group['config'] ? ($group['config']['category'] ?? $group['config']['name']) : 'Jenis usaha lain' }}
+                    @if ($group['config'])
+                        <span class="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] normal-case tracking-normal text-brand-700">{{ parse_url($group['config']['url'], PHP_URL_HOST) }}</span>
+                    @else
+                        <span class="rounded-full bg-ink-50 px-2 py-0.5 text-[10px] normal-case tracking-normal text-ink-500">segera hadir</span>
+                    @endif
+                </p>
+                <div class="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($group['types'] as $key => $type)
+                        <a href="{{ route('outlets.create', array_filter(['jenis' => $key, 'kategori' => $group['app']])) }}" class="surface-card-hover group flex items-center gap-3 p-4">
+                            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-ink-50 text-ink-500 transition group-hover:bg-brand-600 group-hover:text-white">
+                                <svg class="size-5" aria-hidden="true"><use href="#{{ $type['icon'] }}"></use></svg>
+                            </span>
+                            <span class="min-w-0 flex-1 text-sm font-bold text-ink-800 group-hover:text-brand-600">{{ $type['label'] }}</span>
+                            <svg class="size-4 text-ink-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endforeach
     </section>
 @endsection

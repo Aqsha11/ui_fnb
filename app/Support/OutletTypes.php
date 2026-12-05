@@ -37,4 +37,31 @@ class OutletTypes
     {
         OutletTypeSetting::updateOrCreate(['type' => $type], ['is_active' => $active]);
     }
+
+    /**
+     * Kelompokkan jenis per aplikasi (mis. F&B -> fnb.pabalu.id), aplikasi dulu, lalu jenis tanpa aplikasi.
+     *
+     * @param  array<string, array<string, mixed>>  $types
+     * @return list<array{app: ?string, config: ?array<string, mixed>, types: array<string, array<string, mixed>>}>
+     */
+    public static function groupedByApp(array $types): array
+    {
+        $apps = config('pabalu-apps.apps', []);
+        $byApp = [];
+        foreach ($types as $key => $type) {
+            $byApp[isset($apps[$type['app'] ?? '']) ? $type['app'] : ''][$key] = $type;
+        }
+
+        $groups = [];
+        foreach ($apps as $appKey => $app) {
+            if (isset($byApp[$appKey])) {
+                $groups[] = ['app' => $appKey, 'config' => $app, 'types' => $byApp[$appKey]];
+            }
+        }
+        if (isset($byApp[''])) {
+            $groups[] = ['app' => null, 'config' => null, 'types' => $byApp['']];
+        }
+
+        return $groups;
+    }
 }

@@ -71,7 +71,7 @@ class OutletQuotaTest extends TestCase
         $this->fakeQuota(['max_outlets' => 2, 'active_outlets' => 1, 'linked_outlet_ids' => [(string) $linked->id]]);
 
         // 1 aktif di fnb + 0 menunggu = 1 dari 2: masih boleh.
-        $this->actingAs($user)->post('/dashboard/outlet', ['type' => 'kafe-coffee-shop', 'name' => 'Kafe Dua'])->assertRedirect('/dashboard');
+        $this->actingAs($user)->post('/dashboard/outlet', ['type' => 'kafe-coffee-shop', 'name' => 'Kafe Dua'])->assertSessionHasNoErrors();
 
         // Kafe Dua belum dibuka di fnb → 1 aktif + 1 menunggu = 2 dari 2: penuh.
         $this->actingAs($user)->post('/dashboard/outlet', ['type' => 'warung-makan', 'name' => 'Warung Tiga'])->assertSessionHasErrors('type');
@@ -91,11 +91,12 @@ class OutletQuotaTest extends TestCase
         $this->fakeQuota([], 500);
         $user = User::factory()->create();
 
-        $this->actingAs($user)->post('/dashboard/outlet', ['type' => 'warung-makan', 'name' => 'Warung A'])->assertRedirect('/dashboard');
+        $this->actingAs($user)->post('/dashboard/outlet', ['type' => 'warung-makan', 'name' => 'Warung A'])->assertSessionHasNoErrors();
 
         config(['pabalu-apps.apps.fnb.sync_secret' => null]);
         Http::fake();
-        $this->actingAs($user)->post('/dashboard/outlet', ['type' => 'warung-makan', 'name' => 'Warung B'])->assertRedirect('/dashboard');
+        $this->actingAs($user)->post('/dashboard/outlet', ['type' => 'warung-makan', 'name' => 'Warung B'])->assertSessionHasNoErrors();
+        $this->assertSame(2, $user->outlets()->count());
         Http::assertNothingSent();
     }
 
@@ -123,5 +124,36 @@ class OutletQuotaTest extends TestCase
 
         // Jenis non-F&B tidak bisa dibuat lewat jalur aplikasi F&B.
         $this->actingAs($user)->post('/dashboard/outlet', ['app' => 'fnb', 'type' => 'retail-toko', 'name' => 'Toko'])->assertSessionHasErrors('type');
+    }
+
+    public function test_fnb_outlet_started_from_pabalu_dashboard_opens_in_fnb_after_saving(): void
+    {
+        $this->fakeQuota(['max_outlets' => null]);
+        $user = User::factory()->create();
+
+        // Dashboard menampilkan kelompok F&B (fnb.pabalu.id) dan tombol langsung ke sana.
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Tambah outlet F&amp;B', false)
+            ->assertSee('F&amp;B (Makanan &amp; Minuman)', false)
+            ->assertSee('fnb.pabalu.test');
+
+        $this->actingAs($user)->get('/dashboard/outlet/tambah')
+            ->assertOk()
+            ->assertSee('F&amp;B (Makanan &amp; Minuman)', false)
+            ->assertSee('Jenis usaha lain');
+
+        $this->actingAs($user)->get('/dashboard/outlet/tambah?kategori=fnb')
+            ->assertOk()
+            ->assertSee('Kembali ke dashboard')
+            ->assertSee('jenis=warung-makan&amp;kategori=fnb', false)
+            ->assertDontSee('jenis=retail-toko', false);
+
+        $response = $this->actingAs($user)->post('/dashboard/outlet', ['kategori' => 'fnb', 'type' => 'warung-makan', 'name' => 'Warung Budi']);
+        $response->assertRedirect(route('outlets.open', $user->outlets()->sole()->id));
+
+        // Email belum terverifikasi: tetap di dashboard, fnb mewajibkan email terverifikasi.
+        $unverified = User::factory()->unverified()->create();
+        $this->actingAs($unverified)->post('/dashboard/outlet', ['type' => 'kafe-coffee-shop', 'name' => 'Kafe'])->assertRedirect('/dashboard');
     }
 }

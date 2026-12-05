@@ -5,6 +5,7 @@
 | Aplikasi Pabalu yang login lewat SSO pabalu.id
 |--------------------------------------------------------------------------
 | Outlet dengan jenis yang punya 'app' di config/outlets.php dibuka di aplikasi ini.
+| - category   : nama kelompok jenis outlet di halaman "Tambah outlet" (mis. F&B)
 | - url        : alamat aplikasi (produksi: https://fnb.pabalu.id)
 | - entry_path : rute di aplikasi tsb. yang memulai login SSO (Socialite driver "pabalu");
 |                menerima ?outlet=<id> dan ?next=<path> (tujuan setelah masuk)
@@ -22,6 +23,8 @@ return [
     'apps' => [
         'fnb' => [
             'name' => 'Pabalu F&B',
+            'category' => 'F&B (Makanan & Minuman)',
+            'tagline' => 'Warung makan, kafe, dan usaha kuliner lain. Dikelola di fnb.pabalu.id.',
             'url' => rtrim((string) env('PABALU_FNB_URL', 'https://fnb.pabalu.id'), '/'),
             'entry_path' => '/auth/sso/redirect',
             'quota_path' => '/api/pabalu/outlet-quota',

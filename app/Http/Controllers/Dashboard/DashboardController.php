@@ -17,7 +17,8 @@ class DashboardController extends Controller
         return view('dashboard.index', [
             'user' => $user,
             'outlets' => $outlets,
-            'types' => OutletTypes::active(),
+            'types' => $types = OutletTypes::active(),
+            'groups' => OutletTypes::groupedByApp($types),
             'typeCount' => $outlets->pluck('type')->unique()->count(),
         ]);
     }

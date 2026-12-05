@@ -25,16 +25,18 @@ class OutletController extends Controller
         if (! is_string($selected) || ! array_key_exists($selected, $types)) {
             return view('dashboard.outlets.choose-type', [
                 'types' => $types,
+                'groups' => OutletTypes::groupedByApp($types),
                 'suggested' => $user->business_type,
                 'quotas' => $quotas,
-                'app' => $app,
+                'filter' => $this->filterParams($request),
                 'appConfig' => $app ? config('pabalu-apps.apps.' . $app) : null,
+                'returnTo' => $this->fromApp($request) ? config('pabalu-apps.apps.' . $app . '.url') : null,
             ]);
         }
 
         $quota = $quotas[$types[$selected]['app'] ?? ''] ?? null;
         if ($quota !== null && ! $quota['can_add']) {
-            return redirect()->route('outlets.create', array_filter(['app' => $app]))->withErrors(['type' => $quota['message']]);
+            return redirect()->route('outlets.create', $this->filterParams($request))->withErrors(['type' => $quota['message']]);
         }
 
         $isFirst = ! $user->outlets()->exists();
@@ -42,7 +44,8 @@ class OutletController extends Controller
         return view('dashboard.outlets.create', [
             'typeKey' => $selected,
             'type' => $types[$selected],
-            'app' => $app,
+            'filter' => $this->filterParams($request),
+            'returnTo' => $this->fromApp($request) ? config('pabalu-apps.apps.' . $app . '.url') : null,
             'quota' => $quota,
             'defaults' => [
                 // Prefill dari data register untuk outlet pertama.
@@ -102,23 +105,40 @@ class OutletController extends Controller
 
         $appConfig = config('pabalu-apps.apps.' . ($type['app'] ?? ''));
 
-        // Datang dari aplikasinya (mis. "Tambah outlet" di fnb.pabalu.id): langsung kembali ke sana, outlet baru aktif.
-        if ($app !== null && $appConfig && $request->user()->hasVerifiedEmail()) {
+        // Outlet milik aplikasi (mis. F&B -> fnb.pabalu.id) langsung dibuka di sana: aplikasi tsb. menyiapkan
+        // outletnya lewat SSO, jadi outlet langsung aktif tanpa langkah tambahan.
+        if ($appConfig && $request->user()->hasVerifiedEmail()) {
             return redirect()->route('outlets.open', $outlet->id);
         }
 
-        $app = $appConfig;
-
         return redirect()->route('dashboard')->with('status', 'Outlet "' . $outlet->name . '" berhasil ditambahkan.'
-            . ($app ? ' Klik "Buka Dashboard" pada kartunya untuk masuk ke ' . $app['name'] . '.' : ''));
+            . ($appConfig ? ' Verifikasi email Anda, lalu klik "Buka Dashboard" pada kartunya untuk masuk ke ' . $appConfig['name'] . '.' : ''));
     }
 
-    /** ?app=fnb: hanya jenis outlet aplikasi tsb. (datang dari tombol "Tambah outlet" di aplikasinya). */
+    /**
+     * Hanya jenis outlet satu aplikasi: ?app=fnb (datang dari tombol "Tambah outlet" di aplikasinya,
+     * tombol kembali menuju ke sana) atau ?kategori=fnb (dari dashboard pabalu.id).
+     */
     private function appFilter(Request $request): ?string
+    {
+        $app = $this->fromApp($request) ?? $request->input('kategori');
+
+        return is_string($app) && is_array(config('pabalu-apps.apps.' . $app)) ? $app : null;
+    }
+
+    private function fromApp(Request $request): ?string
     {
         $app = $request->input('app');
 
         return is_string($app) && is_array(config('pabalu-apps.apps.' . $app)) ? $app : null;
+    }
+
+    /** @return array<string, string> parameter filter yang dibawa ke langkah berikutnya */
+    private function filterParams(Request $request): array
+    {
+        $app = $this->appFilter($request);
+
+        return $app === null ? [] : [$this->fromApp($request) ? 'app' : 'kategori' => $app];
     }
 
     /** @return array<string, array<string, mixed>> */
