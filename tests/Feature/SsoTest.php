@@ -155,14 +155,37 @@ class SsoTest extends TestCase
         $this->actingAs(User::factory()->create())->get("/dashboard/outlet/{$fnb->id}/buka")->assertNotFound();
     }
 
-    public function test_unverified_user_must_verify_before_opening_fnb(): void
+    public function test_unverified_user_cannot_log_in_or_keep_a_session(): void
     {
-        $user = User::factory()->unverified()->create();
+        $user = User::factory()->unverified()->create(['email' => 'belum@pabalu.test', 'password' => 'rahasia12345']);
         $outlet = $user->outlets()->create(['name' => 'Warung A', 'type' => 'fnb']);
 
-        $this->actingAs($user)->get('/dashboard')->assertSee('Verifikasi email Anda.');
+        // Login ditolak, diarahkan ke halaman verifikasi.
+        $this->post('/login', ['email' => 'belum@pabalu.test', 'password' => 'rahasia12345'])
+            ->assertRedirect('/email/verifikasi')
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->get('/email/verifikasi')->assertOk()->assertSee('belum@pabalu.test');
+
+        // Sesi lama (sebelum verifikasi diwajibkan) dikeluarkan.
+        $this->actingAs($user)->get('/dashboard')->assertRedirect('/email/verifikasi');
+        $this->assertGuest();
         $this->actingAs($user)->get("/dashboard/outlet/{$outlet->id}/buka")->assertRedirect('/email/verifikasi');
-        $this->actingAs($user)->get('/email/verifikasi')->assertOk()->assertSee('Verifikasi email Anda');
+        $this->assertGuest();
+    }
+
+    public function test_resend_does_not_reveal_whether_email_exists(): void
+    {
+        Notification::fake();
+        $user = User::factory()->unverified()->create(['email' => 'belum@pabalu.test']);
+
+        $this->post('/email/verifikasi/kirim-ulang', ['email' => 'Belum@Pabalu.test'])->assertRedirect('/email/verifikasi')->assertSessionHas('status');
+        Notification::assertSentTo($user, VerifyEmail::class);
+
+        $this->post('/email/verifikasi/kirim-ulang', ['email' => 'tidakada@pabalu.test'])->assertRedirect('/email/verifikasi')->assertSessionHas('status');
+        $verified = User::factory()->create();
+        $this->post('/email/verifikasi/kirim-ulang', ['email' => $verified->email]);
+        Notification::assertSentTimes(VerifyEmail::class, 1);
     }
 
     public function test_registration_sends_verification_email_and_link_verifies(): void
@@ -172,15 +195,25 @@ class SsoTest extends TestCase
         $this->post('/register', [
             'name' => 'Budi', 'phone' => '081234567890', 'business_name' => 'Warung Budi', 'business_type' => 'fnb',
             'email' => 'budi@example.com', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'terms' => '1',
-        ])->assertRedirect('/dashboard');
+        ])->assertRedirect('/email/verifikasi');
 
         $user = User::firstWhere('email', 'budi@example.com');
         $this->assertFalse($user->hasVerifiedEmail());
         Notification::assertSentTo($user, VerifyEmail::class);
 
+        // Link salah / tanpa tanda tangan ditolak.
+        $this->get('/email/verifikasi/' . $user->id . '/' . sha1($user->email))->assertForbidden();
+        $bad = URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1('lain@example.com')]);
+        $this->get($bad)->assertRedirect('/login')->assertSessionHasErrors('email');
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+
+        // Link dibuka tanpa login (mis. dari HP): terverifikasi, lalu ke halaman masuk.
         $url = URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)]);
-        $this->actingAs($user)->get($url)->assertRedirect('/dashboard');
+        $this->get($url)->assertRedirect('/login')->assertSessionHas('status');
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
+
+        $this->post('/login', ['email' => 'budi@example.com', 'password' => 'rahasia123'])->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_sso_logout_only_redirects_to_known_apps(): void

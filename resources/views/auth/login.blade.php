@@ -68,7 +68,7 @@
         <div class="mt-8"></div>
     @endif
 
-    <form method="POST" action="{{ route('login.store') }}" class="grid gap-5" novalidate>
+    <form method="POST" action="{{ route('login.store') }}" class="grid gap-5" novalidate data-loading="Memproses…">
         @csrf
 
         <div>

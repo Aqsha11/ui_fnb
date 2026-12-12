@@ -160,7 +160,7 @@ class OutletQuotaTest extends TestCase
             ->assertSessionHasErrors(['type' => 'Akun ini terdaftar sebagai karyawan di Pabalu F&B.']);
     }
 
-    public function test_outlet_is_kept_when_secret_is_not_set_or_email_unverified(): void
+    public function test_outlet_is_kept_when_secret_is_not_set(): void
     {
         config(['pabalu-apps.apps.fnb.sync_secret' => null]);
         Http::fake();
@@ -169,15 +169,6 @@ class OutletQuotaTest extends TestCase
         $this->actingAs($user)->post('/dashboard/outlet', self::OUTLET + ['name' => 'Warung B'])->assertRedirect('/dashboard');
         Http::assertNothingSent();
         $this->assertSame(1, $user->outlets()->count());
-
-        config(['pabalu-apps.apps.fnb.sync_secret' => 'kunci-bersama']);
-        $this->fakeFnb(['max_outlets' => null]);
-        $unverified = User::factory()->unverified()->create();
-        $this->actingAs($unverified)->post('/dashboard/outlet', self::OUTLET + ['name' => 'Kafe'])
-            ->assertRedirect('/dashboard')
-            ->assertSessionHas('status', 'Outlet "Kafe" berhasil dibuat. Verifikasi email Anda, lalu klik "Buka Dashboard" pada kartunya untuk mengirimnya ke Pabalu F&B.');
-        Http::assertNotSent(fn (HttpRequest $request) => $request->url() === self::PUSH_URL);
-        $this->assertSame(1, $unverified->outlets()->count());
     }
 
     public function test_add_outlet_from_fnb_goes_straight_to_form_and_returns_to_fnb(): void

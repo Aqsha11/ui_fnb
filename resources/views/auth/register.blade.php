@@ -62,7 +62,8 @@
         <div class="mt-8"></div>
     @endif
 
-    <form method="POST" action="{{ route('register.store') }}" class="grid gap-5" novalidate>
+    <form method="POST" action="{{ route('register.store') }}" class="grid gap-5" novalidate
+        data-loading="Membuat akun & mengirim email verifikasi…" data-loading-hint="Mohon tunggu, jangan tutup halaman ini. Proses ini bisa memakan waktu beberapa detik.">
         @csrf
 
         <div class="grid gap-5 sm:grid-cols-2">

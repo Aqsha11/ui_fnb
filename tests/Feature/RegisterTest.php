@@ -51,10 +51,12 @@ class RegisterTest extends TestCase
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
             'terms' => '1',
-        ])->assertRedirect('/dashboard')->assertSessionHas('status');
+        ])->assertRedirect('/email/verifikasi')->assertSessionHas('status');
 
-        $this->assertAuthenticated();
+        // Belum masuk: email harus diverifikasi dulu.
+        $this->assertGuest();
         $this->assertDatabaseHas('users', ['email' => 'budi@example.com', 'phone' => '081234567890', 'business_type' => 'fnb']);
+        $this->get('/email/verifikasi')->assertOk()->assertSee('budi@example.com');
     }
 
     public function test_validation_messages_are_in_indonesian(): void

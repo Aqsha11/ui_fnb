@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\ShareSsoSession;
@@ -15,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [ShareSsoSession::class, EnsureUserIsActive::class]);
+        $middleware->web(append: [ShareSsoSession::class, EnsureUserIsActive::class, EnsureEmailIsVerified::class]);
         // Dibaca aplikasi Pabalu lain di subdomain: tidak dienkripsi (isinya hanya id akun, lihat ShareSsoSession).
         $middleware->encryptCookies(except: [ShareSsoSession::COOKIE]);
         $middleware->alias(['super-admin' => EnsureSuperAdmin::class]);

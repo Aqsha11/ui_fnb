@@ -32,7 +32,7 @@
         </p>
     @endif
 
-    <form method="POST" action="{{ route('password.email') }}" class="mt-8 grid gap-5" novalidate>
+    <form method="POST" action="{{ route('password.email') }}" class="mt-8 grid gap-5" novalidate data-loading="Mengirim link atur ulang…">
         @csrf
         <div>
             <label for="email" class="mb-1.5 block text-sm font-semibold text-ink-800">Email</label>

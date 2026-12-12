@@ -22,7 +22,7 @@
     <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink-900">Atur ulang kata sandi</h1>
     <p class="mt-2 text-sm text-ink-500 sm:text-base">Minimal 8 karakter, kombinasi huruf dan angka.</p>
 
-    <form method="POST" action="{{ route('password.update') }}" class="mt-8 grid gap-5" novalidate>
+    <form method="POST" action="{{ route('password.update') }}" class="mt-8 grid gap-5" novalidate data-loading="Menyimpan kata sandi…">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
 

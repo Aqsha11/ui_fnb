@@ -69,12 +69,12 @@ class RegisterController extends Controller
             'password' => $data['password'],
         ]);
 
-        // Mengirim email verifikasi (email terverifikasi wajib untuk SSO ke aplikasi Pabalu lain).
+        // Mengirim email verifikasi. Akun baru bisa dipakai masuk setelah email diverifikasi.
         event(new Registered($user));
 
-        Auth::login($user);
-        $request->session()->regenerate();
+        $request->session()->put(EmailVerificationController::SESSION_EMAIL, $user->email);
 
-        return redirect()->intended(route('dashboard'))->with('status', 'Akun berhasil dibuat. Cek email Anda untuk verifikasi, ' . $user->name . '.');
+        return redirect()->route('verification.notice')
+            ->with('status', 'Akun berhasil dibuat, ' . $user->name . '. Kami sudah mengirim link verifikasi ke email Anda.');
     }
 }

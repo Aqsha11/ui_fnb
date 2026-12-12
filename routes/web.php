@@ -44,14 +44,15 @@ Route::middleware('guest')->group(function () {
     Route::get('auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
 });
 
+// Verifikasi email: wajib sebelum bisa masuk, jadi semua langkahnya bisa tanpa login.
+Route::get('email/verifikasi', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+Route::get('email/verifikasi/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->whereNumber('id')->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+Route::post('email/verifikasi/kirim-ulang', [EmailVerificationController::class, 'send'])
+    ->middleware('throttle:6,1')->name('verification.send');
+
 Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
-
-    Route::get('email/verifikasi', [EmailVerificationController::class, 'notice'])->name('verification.notice');
-    Route::get('email/verifikasi/{id}/{hash}', [EmailVerificationController::class, 'verify'])
-        ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
-    Route::post('email/verifikasi/kirim-ulang', [EmailVerificationController::class, 'send'])
-        ->middleware('throttle:6,1')->name('verification.send');
 
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('dashboard/outlet/tambah', [OutletController::class, 'create'])->name('outlets.create');

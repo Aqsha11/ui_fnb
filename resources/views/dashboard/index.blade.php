@@ -35,21 +35,6 @@
         </div>
     </div>
 
-    @unless ($user->hasVerifiedEmail())
-        <div class="mt-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between" role="alert">
-            <div class="flex items-start gap-3">
-                <svg class="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden="true"><use href="#i-mail"></use></svg>
-                <p class="text-sm text-amber-900">
-                    <strong>Verifikasi email Anda.</strong>
-                    Link sudah dikirim ke {{ $user->email }}. Email terverifikasi diperlukan untuk membuka dashboard F&amp;B.
-                </p>
-            </div>
-            <form method="POST" action="{{ route('verification.send') }}" class="shrink-0">
-                @csrf
-                <button type="submit" class="rounded-full bg-white px-4 py-2 text-xs font-bold text-amber-800 ring-1 ring-amber-200 transition hover:bg-amber-100">Kirim ulang</button>
-            </form>
-        </div>
-    @endunless
 
     <div class="mt-8 grid gap-4 sm:grid-cols-3">
         @foreach ($stats as $stat)

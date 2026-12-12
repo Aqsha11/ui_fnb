@@ -63,6 +63,16 @@ class LoginController extends Controller
             throw ValidationException::withMessages(['email' => EnsureUserIsActive::MESSAGE]);
         }
 
+        // Email wajib diverifikasi sebelum bisa masuk.
+        if (! $request->user()->hasVerifiedEmail()) {
+            $email = $request->user()->email;
+            Auth::logout();
+            $request->session()->put(EmailVerificationController::SESSION_EMAIL, $email);
+
+            return redirect()->route('verification.notice')
+                ->withErrors(['email' => 'Email Anda belum diverifikasi. Klik link di email kami, atau kirim ulang link verifikasi di bawah.']);
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(self::home($request->user()));
