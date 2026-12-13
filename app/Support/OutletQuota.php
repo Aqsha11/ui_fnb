@@ -59,7 +59,7 @@ class OutletQuota
         // Outlet yang sudah dibuat di sini tetapi belum masuk ke aplikasinya (pemilik belum membukanya) ikut dihitung.
         $linked = array_map('strval', (array) ($data['linked_outlet_ids'] ?? []));
         $types = array_keys(array_filter(OutletTypes::all(), fn (array $type) => ($type['app'] ?? null) === $appKey));
-        $pending = $user->outlets()->whereIn('type', $types)->pluck('id')
+        $pending = $user->outlets()->whereIn('type', $types)->where('is_active', true)->pluck('id')
             ->reject(fn ($id) => in_array((string) $id, $linked, true))->count();
 
         $used = (int) ($data['active_outlets'] ?? 0) + $pending;

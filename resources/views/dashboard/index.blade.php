@@ -85,19 +85,27 @@
             <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 @foreach ($outlets as $outlet)
                     @php $type = $outlet->typeConfig(); @endphp
-                    <article class="surface-card flex flex-col p-5">
+                    <article class="surface-card flex flex-col p-5 {{ $outlet->is_active ? '' : 'bg-ink-50/60' }}">
                         <div class="flex items-start gap-3.5">
-                            <span class="acc-icon"><svg class="size-5" aria-hidden="true"><use href="#{{ $type['icon'] }}"></use></svg></span>
+                            <span class="acc-icon {{ $outlet->is_active ? '' : 'grayscale opacity-60' }}"><svg class="size-5" aria-hidden="true"><use href="#{{ $type['icon'] }}"></use></svg></span>
                             <div class="min-w-0 flex-1">
-                                <h3 class="truncate font-display text-base font-bold">{{ $outlet->name }}</h3>
-                                <p class="mt-0.5 text-xs font-semibold text-brand-600">{{ $type['label'] }}</p>
+                                <h3 class="truncate font-display text-base font-bold {{ $outlet->is_active ? '' : 'text-ink-500' }}">{{ $outlet->name }}</h3>
+                                <p class="mt-0.5 text-xs font-semibold {{ $outlet->is_active ? 'text-brand-600' : 'text-ink-400' }}">{{ $type['label'] }}</p>
                             </div>
-                            <form method="POST" action="{{ route('outlets.destroy', $outlet->id) }}" onsubmit="return confirm('Hapus outlet {{ addslashes($outlet->name) }}?')">
+                            {{-- Status outlet: aktif / nonaktif (outlet tidak dihapus, data tetap tersimpan). --}}
+                            <form method="POST" action="{{ route('outlets.status', $outlet->id) }}" class="shrink-0"
+                                @if ($outlet->is_active) onsubmit="return confirm('Nonaktifkan outlet {{ addslashes($outlet->name) }}? Outlet tidak bisa dibuka sampai diaktifkan kembali. Data tetap tersimpan.')" @endif>
                                 @csrf
-                                @method('DELETE')
-                                <button type="submit" aria-label="Hapus outlet {{ $outlet->name }}" title="Hapus outlet"
-                                    class="grid size-8 place-items-center rounded-lg text-ink-300 transition hover:bg-brand-50 hover:text-brand-600">
-                                    <svg class="size-4" aria-hidden="true"><use href="#i-close"></use></svg>
+                                @method('PATCH')
+                                <input type="hidden" name="active" value="{{ $outlet->is_active ? '0' : '1' }}">
+                                <button type="submit" role="switch" aria-checked="{{ $outlet->is_active ? 'true' : 'false' }}"
+                                    aria-label="{{ $outlet->is_active ? 'Nonaktifkan' : 'Aktifkan' }} outlet {{ $outlet->name }}"
+                                    title="{{ $outlet->is_active ? 'Klik untuk menonaktifkan' : 'Klik untuk mengaktifkan' }}"
+                                    class="group inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-xs font-bold transition {{ $outlet->is_active ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-ink-100 text-ink-500 hover:bg-ink-200' }}">
+                                    <span class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition {{ $outlet->is_active ? 'bg-emerald-500' : 'bg-ink-300' }}">
+                                        <span class="absolute size-4 rounded-full bg-white shadow transition {{ $outlet->is_active ? 'left-[18px]' : 'left-0.5' }}"></span>
+                                    </span>
+                                    {{ $outlet->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </button>
                             </form>
                         </div>
@@ -145,7 +153,12 @@
 
                         @php $app = config('pabalu-apps.apps.' . ($type['app'] ?? '')); @endphp
                         <div class="mt-5 border-t border-ink-100 pt-4">
-                            @if ($app)
+                            @if (! $outlet->is_active)
+                                <p class="flex items-center justify-center gap-2 rounded-xl bg-ink-100 py-2.5 text-xs font-semibold text-ink-500">
+                                    <svg class="size-4" aria-hidden="true"><use href="#i-lock"></use></svg>
+                                    Outlet nonaktif. Aktifkan untuk membuka dashboard.
+                                </p>
+                            @elseif ($app)
                                 <a href="{{ route('outlets.open', $outlet->id) }}" class="btn-primary w-full rounded-xl py-2.5">
                                     Buka Dashboard {{ str_replace('Pabalu ', '', $app['name']) }}
                                     <svg class="size-4" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>

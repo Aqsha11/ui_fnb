@@ -221,8 +221,33 @@ class OutletController extends Controller
 
         abort_unless(is_array($app), 404);
 
+        if (! $outlet->is_active) {
+            return redirect()->route('dashboard')->withErrors(['active' => 'Outlet "' . $outlet->name . '" sedang nonaktif. Aktifkan dulu untuk membuka dashboard-nya.']);
+        }
+
         // ?outlet= dibawa aplikasi tujuan melewati SSO untuk menyiapkan & mengaktifkan outlet ini.
         return redirect()->away($app['url'] . $app['entry_path'] . '?' . http_build_query(['outlet' => $outlet->id]));
+    }
+
+    /** Aktifkan / nonaktifkan outlet; outlet milik aplikasi (mis. F&B) ikut diubah di aplikasi tsb. */
+    public function status(Request $request, int $outlet): RedirectResponse
+    {
+        $outlet = $request->user()->outlets()->findOrFail($outlet);
+        $active = $request->boolean('active');
+
+        if ($outlet->is_active === $active) {
+            return redirect()->route('dashboard');
+        }
+
+        $push = OutletPush::sendStatus($outlet, $active);
+
+        if (in_array($push['status'], ['rejected', 'failed'], true)) {
+            return redirect()->route('dashboard')->withErrors(['active' => $push['message']]);
+        }
+
+        $outlet->update(['is_active' => $active]);
+
+        return redirect()->route('dashboard')->with('status', 'Outlet "' . $outlet->name . '" ' . ($active ? 'diaktifkan kembali.' : 'dinonaktifkan. Data outlet tetap tersimpan dan bisa diaktifkan kapan saja.'));
     }
 
     public function destroy(Request $request, int $outlet): RedirectResponse

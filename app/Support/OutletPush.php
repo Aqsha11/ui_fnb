@@ -70,6 +70,45 @@ class OutletPush
         return ['status' => 'pending', 'message' => null];
     }
 
+    /**
+     * Kirim status aktif/nonaktif outlet ke aplikasinya.
+     *
+     * - 'sent'     : status di aplikasi sudah sama.
+     * - 'rejected' : aplikasi menolak (mis. kuota paket penuh saat mengaktifkan kembali).
+     * - 'local'    : outlet belum ada di aplikasi / kunci belum diatur; cukup disimpan di pabalu.id.
+     * - 'failed'   : aplikasi tidak bisa dihubungi; status tidak diubah agar tetap sama di kedua tempat.
+     *
+     * @return array{status: 'sent'|'rejected'|'local'|'failed', message: ?string}
+     */
+    public static function sendStatus(Outlet $outlet, bool $active): array
+    {
+        $appKey = $outlet->typeConfig()['app'] ?? null;
+        $app = config('pabalu-apps.apps.' . $appKey);
+
+        if (! is_array($app) || blank($app['sync_secret'] ?? null) || blank($app['push_path'] ?? null)) {
+            return ['status' => 'local', 'message' => null];
+        }
+
+        try {
+            $response = Http::withToken($app['sync_secret'])->acceptJson()->timeout(10)
+                ->patch($app['url'] . $app['push_path'] . '/' . $outlet->id . '/status', [
+                    'user' => ['id' => (string) $outlet->user->id, 'email' => $outlet->user->email],
+                    'is_active' => $active,
+                ]);
+        } catch (Throwable $e) {
+            Log::warning("Kirim status outlet {$outlet->id} ke {$appKey} gagal: " . $e->getMessage());
+
+            return ['status' => 'failed', 'message' => 'Tidak dapat terhubung ke ' . $app['name'] . '. Coba lagi beberapa saat lagi.'];
+        }
+
+        return match (true) {
+            $response->successful() => ['status' => 'sent', 'message' => null],
+            $response->status() === 404 => ['status' => 'local', 'message' => null],
+            $response->status() === 422 => ['status' => 'rejected', 'message' => (string) ($response->json('message') ?: 'Status outlet ditolak oleh ' . $app['name'] . '.')],
+            default => ['status' => 'failed', 'message' => 'Tidak dapat terhubung ke ' . $app['name'] . '. Coba lagi beberapa saat lagi.'],
+        };
+    }
+
     /** Data outlet untuk aplikasi tujuan; dipakai juga oleh profil SSO (/api/user). */
     public static function payload(Outlet $outlet): array
     {
@@ -86,6 +125,7 @@ class OutletPush
             'closes_at' => $outlet->closes_at ? substr($outlet->closes_at, 0, 5) : null,
             'service_types' => $outlet->service_types,
             'tables_enabled' => $outlet->tables_enabled,
+            'is_active' => $outlet->is_active,
         ];
     }
 }

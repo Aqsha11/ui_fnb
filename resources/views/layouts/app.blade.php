@@ -123,7 +123,7 @@
 
                         {{-- Error aksi (bukan error isian form) ditampilkan di atas halaman. --}}
                         @if ($errors->any())
-                            @foreach (collect(['type', 'active'])->flatMap(fn ($key) => $errors->get($key)) as $message)
+                            @foreach (collect(['type', 'active', 'password_link'])->flatMap(fn ($key) => $errors->get($key)) as $message)
                                 <div class="mb-6 flex items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700" role="alert">{{ $message }}</div>
                             @endforeach
                         @endif

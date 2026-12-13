@@ -7,6 +7,11 @@ use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
@@ -71,5 +76,68 @@ class UserController extends Controller
         }
 
         return redirect()->route('admin.users.edit', $user)->with('status', 'Data akun ' . $user->name . ' disimpan.');
+    }
+
+    /** Super admin mengganti kata sandi akun (mis. pemilik lupa & tidak bisa menerima email). */
+    public function password(Request $request, User $user): RedirectResponse
+    {
+        $request->validate([
+            'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()],
+        ], [], ['password' => 'kata sandi baru']);
+
+        $user->forceFill([
+            'password' => $request->input('password'),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        // Akun orang lain: semua sesinya dikeluarkan agar masuk ulang dengan kata sandi baru.
+        if (! $user->is($request->user())) {
+            $user->revokeOAuthTokens();
+            $this->endSessions($user);
+        }
+
+        return back()->with('status', 'Kata sandi ' . $user->name . ' diganti. Beri tahu pemilik akun kata sandi barunya.');
+    }
+
+    /** Kirim link atur ulang kata sandi ke email pemilik akun. */
+    public function sendPasswordReset(User $user): RedirectResponse
+    {
+        $status = Password::sendResetLink(['email' => $user->email]);
+
+        if ($status === Password::RESET_THROTTLED) {
+            return back()->withErrors(['password_link' => 'Link baru saja dikirim. Tunggu sebentar sebelum mengirim lagi.']);
+        }
+
+        return back()->with('status', 'Link atur ulang kata sandi dikirim ke ' . $user->email . '.');
+    }
+
+    /** Tandai email terverifikasi secara manual. */
+    public function verifyEmail(User $user): RedirectResponse
+    {
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+            event(new Verified($user));
+        }
+
+        return back()->with('status', 'Email ' . $user->email . ' ditandai terverifikasi. Pemilik akun sudah bisa masuk.');
+    }
+
+    /** Kirim ulang email verifikasi ke pemilik akun. */
+    public function sendVerification(User $user): RedirectResponse
+    {
+        if ($user->hasVerifiedEmail()) {
+            return back()->with('status', 'Email ' . $user->email . ' sudah terverifikasi.');
+        }
+
+        $user->sendEmailVerificationNotification();
+
+        return back()->with('status', 'Email verifikasi dikirim ulang ke ' . $user->email . '.');
+    }
+
+    private function endSessions(User $user): void
+    {
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
     }
 }

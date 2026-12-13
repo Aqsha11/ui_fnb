@@ -97,19 +97,34 @@
                         <p class="mt-0.5 text-xs text-ink-500">Sama dengan pengaturan outlet di {{ config('pabalu-apps.apps.' . $type['app'] . '.name') }}. Pajak, dapur, metode bayar &amp; struk diatur di sana.</p>
                     </div>
 
+                    @php
+                        // Format 24 jam (tanpa AM/PM), tiap 30 menit.
+                        $timeOptions = collect(range(0, 47))->map(fn ($i) => sprintf('%02d:%02d', intdiv($i, 2), ($i % 2) * 30))->all();
+                    @endphp
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="opens_at" class="{{ $label }}">Jam buka {!! $optional !!}</label>
-                            <input id="opens_at" name="opens_at" type="time" value="{{ old('opens_at') }}"
+                            <select id="opens_at" name="opens_at"
                                 class="{{ $field }} px-4 {{ $fieldState('opens_at') }}" @error('opens_at') aria-invalid="true" aria-describedby="opens_at-error" @enderror>
+                                <option value="">Pilih jam</option>
+                                @foreach ($timeOptions as $time)
+                                    <option value="{{ $time }}" @selected(old('opens_at') === $time)>{{ $time }}</option>
+                                @endforeach
+                            </select>
                             @error('opens_at') <p id="opens_at-error" class="{{ $error }}">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="closes_at" class="{{ $label }}">Jam tutup {!! $optional !!}</label>
-                            <input id="closes_at" name="closes_at" type="time" value="{{ old('closes_at') }}"
+                            <select id="closes_at" name="closes_at"
                                 class="{{ $field }} px-4 {{ $fieldState('closes_at') }}" @error('closes_at') aria-invalid="true" aria-describedby="closes_at-error" @enderror>
+                                <option value="">Pilih jam</option>
+                                @foreach ($timeOptions as $time)
+                                    <option value="{{ $time }}" @selected(old('closes_at') === $time)>{{ $time }}</option>
+                                @endforeach
+                            </select>
                             @error('closes_at') <p id="closes_at-error" class="{{ $error }}">{{ $message }}</p> @enderror
                         </div>
+                        <p class="-mt-2 text-xs text-ink-500 sm:col-span-2">Format 24 jam: 08:00 = jam 8 pagi, 13:00 = jam 1 siang, 21:00 = jam 9 malam.</p>
                     </div>
 
                     <div>

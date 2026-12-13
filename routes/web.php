@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::get('dashboard/outlet/tambah', [OutletController::class, 'create'])->name('outlets.create');
     Route::post('dashboard/outlet', [OutletController::class, 'store'])->name('outlets.store');
     Route::delete('dashboard/outlet/{outlet}', [OutletController::class, 'destroy'])->whereNumber('outlet')->name('outlets.destroy');
+    Route::patch('dashboard/outlet/{outlet}/status', [OutletController::class, 'status'])->whereNumber('outlet')->name('outlets.status');
     Route::get('dashboard/outlet/{outlet}/buka', [OutletController::class, 'open'])
         ->whereNumber('outlet')->middleware('verified')->name('outlets.open');
 });
@@ -69,6 +70,12 @@ Route::middleware(['auth', 'super-admin'])->prefix('admin')->name('admin.')->gro
     Route::get('pengguna', [UserController::class, 'index'])->name('users.index');
     Route::get('pengguna/{user}', [UserController::class, 'edit'])->whereNumber('user')->name('users.edit');
     Route::put('pengguna/{user}', [UserController::class, 'update'])->whereNumber('user')->name('users.update');
+    Route::put('pengguna/{user}/kata-sandi', [UserController::class, 'password'])->whereNumber('user')->name('users.password');
+    Route::post('pengguna/{user}/kata-sandi/kirim-link', [UserController::class, 'sendPasswordReset'])
+        ->whereNumber('user')->middleware('throttle:6,1')->name('users.password-link');
+    Route::patch('pengguna/{user}/verifikasi', [UserController::class, 'verifyEmail'])->whereNumber('user')->name('users.verify');
+    Route::post('pengguna/{user}/verifikasi/kirim-ulang', [UserController::class, 'sendVerification'])
+        ->whereNumber('user')->middleware('throttle:6,1')->name('users.verification-send');
 
     // Role & hak akses diatur di panel admin aplikasinya (fnb.pabalu.id, ...), dibuka lewat SSO.
     Route::get('aplikasi', [AppController::class, 'index'])->name('apps.index');

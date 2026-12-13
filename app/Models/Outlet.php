@@ -18,6 +18,7 @@ class Outlet extends Model
         'closes_at',
         'service_types',
         'tables_enabled',
+        'is_active',
     ];
 
     /** Jenis layanan outlet F&B (sama dengan App\Enums\ServiceType di fnb.pabalu.id). */
@@ -33,6 +34,7 @@ class Outlet extends Model
             'capacity' => 'integer',
             'service_types' => 'array',
             'tables_enabled' => 'boolean',
+            'is_active' => 'boolean',
         ];
     }
 

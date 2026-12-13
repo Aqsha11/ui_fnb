@@ -35,9 +35,11 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
             $mail = $notification->toMail($user);
 
+            $url = $mail->viewData['actionUrl'];
+
             return $mail->subject === 'Atur ulang kata sandi Akun Pabalu'
-                && str_starts_with($mail->actionUrl, route('password.reset', ['token' => $notification->token]))
-                && str_contains($mail->actionUrl, 'email=budi%40example.com');
+                && str_starts_with($url, route('password.reset', ['token' => $notification->token]))
+                && str_contains($url, 'email=budi%40example.com');
         });
     }
 
