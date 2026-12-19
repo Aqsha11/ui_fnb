@@ -8,7 +8,7 @@
         $stats = [
             ['label' => 'Total outlet', 'value' => $outlets->count(), 'icon' => 'i-store'],
             ['label' => 'Jenis usaha', 'value' => $typeCount, 'icon' => 'i-layers'],
-            ['label' => 'Paket aktif', 'value' => 'Free', 'icon' => 'i-sparkles'],
+            ['label' => 'Paket F&B', 'value' => $plan['name'] ?? '—', 'icon' => 'i-sparkles'],
         ];
     @endphp
 

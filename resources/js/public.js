@@ -321,9 +321,9 @@ if (chatWidget) {
     const getChatReply = (message) => {
         const text = message.toLowerCase();
 
-        if (/harga|paket|biaya|gratis|free|pro/.test(text)) {
+        if (/harga|paket|biaya|gratis|free/.test(text)) {
             return {
-                text: 'Paket Free bisa dipakai untuk 1 outlet tanpa biaya. Paket Pro cocok jika Anda perlu kelola banyak outlet, laporan lanjutan, dan fitur sesuai jenis usaha.',
+                text: 'Paket Free bisa dipakai untuk 1 outlet tanpa biaya. Paket berbayar menambah jumlah outlet, pengguna, dan fitur. Harga terbaru ada di halaman Harga.',
                 link: { label: 'Lihat detail harga', href: '/harga' },
             };
         }
@@ -351,7 +351,7 @@ if (chatWidget) {
 
         if (/outlet|multi|cabang/.test(text)) {
             return {
-                text: 'Satu akun owner bisa mengelola banyak outlet di paket Pro, lengkap dengan kasir per outlet dan kontrol kas harian.',
+                text: 'Satu akun owner bisa mengelola beberapa outlet sesuai batas paketnya, lengkap dengan kasir per outlet dan kontrol kas harian.',
                 link: { label: 'Pelajari multi-outlet', href: '/fitur/multi-outlet' },
             };
         }

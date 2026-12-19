@@ -46,7 +46,7 @@
                     ['icon' => 'i-store', 'title' => 'Etalase Publik', 'desc' => 'Tampilkan produk Anda kepada calon pelanggan lewat etalase digital.', 'href' => '/fitur/etalase-publik'],
                     ['icon' => 'i-box', 'title' => 'Katalog Produk', 'desc' => 'Makanan, minuman, kebutuhan harian, dan jasa sewa dalam satu katalog.', 'href' => '/fitur/katalog-produk'],
                     ['icon' => 'i-shield', 'title' => 'Identitas Usaha', 'desc' => 'Perkenalkan outlet dan katalog usaha Anda dalam satu halaman.', 'href' => '/resources/tentang-pabalu'],
-                    ['icon' => 'i-chart', 'title' => 'Laporan Lanjutan', 'desc' => 'Analisis lebih dalam tersedia pada paket Pro.', 'href' => '/fitur/laporan-lanjutan'],
+                    ['icon' => 'i-chart', 'title' => 'Laporan Lanjutan', 'desc' => 'Analisis lebih dalam tersedia pada paket berbayar.', 'href' => '/fitur/laporan-lanjutan'],
                 ],
             ],
         ];
@@ -63,7 +63,7 @@
         $faqs = [
             ['q' => 'Apa itu Pabalu?', 'a' => 'Pabalu adalah platform kasir (POS) sekaligus marketplace yang dibangun untuk membantu UMKM mengelola bisnis lebih mudah dan rapi — mulai dari pencatatan transaksi harian hingga tampil di etalase digital.'],
             ['q' => 'Apakah Pabalu bisa untuk banyak outlet?', 'a' => 'Bisa. Dengan satu akun owner, Anda dapat mengelola banyak outlet. Setiap outlet memiliki kasir sendiri dan sistem shift untuk mengontrol kas harian.'],
-            ['q' => 'Berapa biaya menggunakan Pabalu?', 'a' => 'Paket Free dapat digunakan tanpa biaya untuk 1 outlet. Paket Pro berbayar menyediakan multi-outlet, laporan lanjutan, dan fitur yang disesuaikan dengan jenis usaha.'],
+            ['q' => 'Berapa biaya menggunakan Pabalu?', 'a' => 'Paket Free dapat digunakan tanpa biaya untuk 1 outlet. Paket berbayar menambah jumlah outlet, pengguna, dan fitur seperti stok dan laporan lengkap. Harganya bisa dilihat di halaman Harga.'],
             ['q' => 'Jenis usaha apa saja yang didukung?', 'a' => 'Pabalu mendukung warung makan, kafe & coffee shop, retail, salon, laundry, dan usaha sewa/rental. Setiap jenis usaha memiliki alur kerja yang sesuai.'],
             ['q' => 'Bagaimana cara mulai menggunakan Pabalu?', 'a' => 'Daftar, atur outlet pertama, lalu mulai catat transaksi dan tampilkan produk di etalase. Jika butuh pendampingan, hubungi tim kami melalui WhatsApp.'],
         ];
@@ -447,44 +447,10 @@
             @include('partials.public.section-heading', [
                 'eyebrow' => 'Harga',
                 'title' => 'Mulai dari yang paling sederhana',
-                'text' => 'Coba Pabalu secara gratis untuk satu outlet. Saat bisnis berkembang, naik ke paket Pro untuk fitur yang lebih lengkap.',
+                'text' => 'Coba Pabalu secara gratis untuk satu outlet. Saat bisnis berkembang, naik ke paket berbayar untuk fitur yang lebih lengkap.',
             ])
 
-            <div class="mx-auto mt-12 grid max-w-4xl gap-6 lg:grid-cols-2">
-                <article class="surface-card reveal p-7 sm:p-8">
-                    <span class="grid size-11 place-items-center rounded-xl bg-ink-100 text-ink-700"><svg class="size-5" aria-hidden="true"><use href="#i-check-circle"></use></svg></span>
-                    <p class="mt-5 font-display text-lg font-bold">Free</p>
-                    <p class="mt-2 text-sm text-ink-500">Untuk UMKM yang baru mulai merapikan bisnis.</p>
-                    <p class="mt-6 font-display text-4xl font-extrabold text-ink-900">Rp0<span class="ml-1 text-sm font-medium text-ink-400">/selamanya</span></p>
-                    <a href="{{ url('/register') }}" class="btn-outline mt-6 w-full">
-                        Register
-                        <svg class="size-4" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-                    </a>
-                    <ul class="mt-7 grid gap-3 border-t border-ink-100 pt-6 text-sm text-ink-600">
-                        @foreach (['1 outlet', 'Kasir harian', 'Halaman etalase publik', 'Laporan penjualan dasar', 'Sistem shift'] as $point)
-                            <li class="inline-flex items-start gap-2.5"><svg class="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true"><use href="#i-check"></use></svg>{{ $point }}</li>
-                        @endforeach
-                    </ul>
-                </article>
-
-                <article class="reveal relative rounded-3xl border-2 border-brand-600 bg-white p-7 shadow-soft sm:p-8">
-                    <span class="absolute -top-3 right-6 rounded-full bg-brand-600 px-3 py-1 text-[11px] font-extrabold text-white">Paling lengkap</span>
-                    <span class="grid size-11 place-items-center rounded-xl bg-brand-600 text-white"><svg class="size-5" aria-hidden="true"><use href="#i-sparkles"></use></svg></span>
-                    <p class="mt-5 font-display text-lg font-bold">Pro</p>
-                    <p class="mt-2 text-sm text-ink-500">Untuk bisnis yang berkembang dan punya banyak outlet.</p>
-                    <p class="mt-6 font-display text-4xl font-extrabold text-ink-900">Sesuai kebutuhan<span class="ml-1 text-sm font-medium text-ink-400">/diskusi</span></p>
-                    <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="btn-primary mt-6 w-full">
-                        Diskusi Paket Pro
-                        <svg class="size-4" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-                    </a>
-                    <ul class="mt-7 grid gap-3 border-t border-ink-100 pt-6 text-sm text-ink-600">
-                        @foreach (['Semua fitur paket Free', 'Multi-outlet dalam satu akun', 'Laporan lanjutan', 'Fitur sesuai jenis usaha', 'Pendampingan implementasi'] as $point)
-                            <li class="inline-flex items-start gap-2.5"><svg class="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true"><use href="#i-check"></use></svg>{{ $point }}</li>
-                        @endforeach
-                    </ul>
-                </article>
-            </div>
-            <p class="mt-6 text-center text-xs text-ink-400">Butuh paket untuk banyak outlet atau jenis usaha tertentu? <a href="{{ url('/harga') }}" class="font-bold text-brand-600 hover:text-brand-700">Lihat detail harga →</a></p>
+            @include('partials.public.plans')
         </div>
     </section>
 

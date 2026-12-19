@@ -24,6 +24,7 @@
                 ['label' => 'Role & Hak Akses', 'icon' => 'i-lock', 'href' => route('admin.apps.index'), 'active' => request()->routeIs('admin.apps.*')],
                 ['label' => 'Jenis Outlet', 'icon' => 'i-store', 'href' => route('admin.outlet-types.index'), 'active' => request()->routeIs('admin.outlet-types.*')],
             ] : [];
+            $currentPlan = \App\Support\AppPlans::current($user);
             $initial = mb_strtoupper(mb_substr($user->name, 0, 1));
         @endphp
 
@@ -61,10 +62,10 @@
                 </nav>
 
                 <div class="m-4 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-700 p-4 text-white">
-                    <p class="text-sm font-bold">Paket Free</p>
-                    <p class="mt-1 text-xs leading-relaxed text-white/75">Butuh banyak outlet dan laporan lanjutan? Lihat paket Pro.</p>
-                    <a href="{{ url('/harga') }}" class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold transition hover:bg-white/25">
-                        Lihat harga
+                    <p class="text-sm font-bold">{{ $currentPlan ? 'Paket F&B: ' . $currentPlan['name'] : 'Paket & harga' }}</p>
+                    <p class="mt-1 text-xs leading-relaxed text-white/75">Butuh lebih banyak outlet, pengguna, atau fitur? Lihat pilihan paketnya.</p>
+                    <a href="{{ $currentPlan['upgrade_url'] ?? url('/harga') }}" class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold transition hover:bg-white/25">
+                        Lihat paket
                         <svg class="size-3.5" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
                     </a>
                 </div>

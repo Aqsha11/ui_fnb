@@ -27,7 +27,7 @@
                     Diskusi Kebutuhan
                 </a>
             </div>
-            <p class="mt-5 text-xs text-ink-400">Tanpa kartu kredit untuk paket Free · Pendampingan tersedia untuk paket Pro</p>
+            <p class="mt-5 text-xs text-ink-400">Tanpa kartu kredit untuk paket Free · Upgrade kapan saja</p>
         </div>
     </div>
 </section>

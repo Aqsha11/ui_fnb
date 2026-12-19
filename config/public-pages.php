@@ -37,7 +37,7 @@ return [
                     ['label' => 'Multi-Outlet', 'desc' => 'Kasir per outlet, satu akun', 'href' => '/fitur/multi-outlet', 'icon' => 'i-layers'],
                     ['label' => 'Stok Otomatis', 'desc' => 'Persediaan selalu terkini', 'href' => '/fitur/stok-otomatis', 'icon' => 'i-box'],
                     ['label' => 'Pelacakan Bahan', 'desc' => 'Hitung HPP layanan dengan mudah', 'href' => '/fitur/pelacakan-bahan', 'icon' => 'i-box'],
-                    ['label' => 'Laporan Lanjutan', 'desc' => 'Analisis untuk paket Pro', 'href' => '/fitur/laporan-lanjutan', 'icon' => 'i-chart'],
+                    ['label' => 'Laporan Lanjutan', 'desc' => 'Analisis untuk paket berbayar', 'href' => '/fitur/laporan-lanjutan', 'icon' => 'i-chart'],
                 ]],
                 ['title' => 'Pertumbuhan', 'items' => [
                     ['label' => 'Etalase Publik', 'desc' => 'Produk dilihat calon pelanggan', 'href' => '/fitur/etalase-publik', 'icon' => 'i-store'],
@@ -89,7 +89,7 @@ return [
                 ]],
                 ['title' => 'Bantuan', 'items' => [
                     ['label' => 'Hubungi Kami', 'desc' => 'Chat tim Pabalu via WhatsApp', 'href' => '/resources/hubungi-kami', 'icon' => 'i-phone'],
-                    ['label' => 'Paket & Harga', 'desc' => 'Free dan Pro untuk bisnis Anda', 'href' => '/resources/paket-harga', 'icon' => 'i-receipt'],
+                    ['label' => 'Paket & Harga', 'desc' => 'Pilihan paket untuk bisnis Anda', 'href' => '/resources/paket-harga', 'icon' => 'i-receipt'],
                 ]],
             ],
             'highlight' => ['title' => 'Butuh pendampingan?', 'desc' => 'Kami siap bantu migrasi dan implementasi.', 'href' => 'https://wa.me/6281234567890', 'cta' => 'Diskusi kebutuhan'],
@@ -104,8 +104,8 @@ return [
             'lead' => 'Pabalu menggabungkan kasir, pengelolaan outlet, dan etalase digital dalam satu sistem. Catat transaksi dengan rapi, pantau stok, dan biarkan pelanggan menemukan produk Anda.',
             'stats' => [
                 ['value' => '6', 'label' => 'jenis usaha didukung'],
-                ['value' => '1', 'label' => 'akun untuk banyak outlet di Pro'],
-                ['value' => '2', 'label' => 'paket: Free & Pro'],
+                ['value' => '1', 'label' => 'akun untuk banyak outlet'],
+                ['value' => 'Rp0', 'label' => 'untuk mulai dengan paket Free'],
             ],
             'sections' => [
                 ['title' => 'Inti bisnis Anda', 'text' => 'Tiga produk utama yang bekerja bersama sejak hari pertama Anda mendaftar.', 'cards' => [
@@ -141,7 +141,7 @@ return [
                     ['icon' => 'i-layers', 'title' => 'Multi-Outlet', 'text' => 'Kasir per outlet, rekap di satu akun owner.', 'href' => '/fitur/multi-outlet'],
                     ['icon' => 'i-box', 'title' => 'Stok Otomatis', 'text' => 'Persediaan berkurang setiap ada penjualan.', 'href' => '/fitur/stok-otomatis'],
                     ['icon' => 'i-box', 'title' => 'Pelacakan Bahan', 'text' => 'Hitung HPP layanan dengan lebih mudah.', 'href' => '/fitur/pelacakan-bahan'],
-                    ['icon' => 'i-chart', 'title' => 'Laporan Lanjutan', 'text' => 'Analisis mendalam untuk paket Pro.', 'href' => '/fitur/laporan-lanjutan'],
+                    ['icon' => 'i-chart', 'title' => 'Laporan Lanjutan', 'text' => 'Analisis mendalam untuk paket berbayar.', 'href' => '/fitur/laporan-lanjutan'],
                 ]],
                 ['title' => 'Pertumbuhan usaha', 'text' => 'Bantu bisnis Anda dikenal lebih banyak orang.', 'cards' => [
                     ['icon' => 'i-store', 'title' => 'Etalase Publik', 'text' => 'Halaman produk yang bisa dilihat siapa saja.', 'href' => '/fitur/etalase-publik'],
@@ -180,17 +180,14 @@ return [
         'harga' => [
             'eyebrow' => 'Paket & Harga',
             'title' => 'Register, Naik Kelas Saat Bisnis Berkembang',
-            'lead' => 'Coba Pabalu tanpa biaya untuk satu outlet. Saat usaha Anda punya lebih banyak cabang atau butuh analisis lanjutan, beralih ke paket Pro dengan harga yang dibahas sesuai kebutuhan.',
+            'lead' => 'Coba Pabalu tanpa biaya untuk satu outlet. Saat usaha Anda punya lebih banyak cabang atau butuh analisis lanjutan, beralih ke paket berbayar yang sesuai dengan skala usaha Anda.',
             'stats' => [
                 ['value' => 'Rp0', 'label' => 'untuk paket Free'],
                 ['value' => '1', 'label' => 'outlet di paket Free'],
-                ['value' => 'Pro', 'label' => 'fleksibel sesuai kebutuhan'],
+                ['value' => 'Fleksibel', 'label' => 'upgrade kapan saja'],
             ],
             'sections' => [
-                ['title' => 'Pilih paket', 'text' => 'Dua pilihan yang bisa mengikuti pertumbuhan usaha Anda.', 'cards' => [
-                    ['icon' => 'i-check-circle', 'title' => 'Free — Gratis', 'text' => 'Cocok untuk satu outlet yang baru merapikan transaksi.', 'href' => '/resources/paket-harga'],
-                    ['icon' => 'i-sparkles', 'title' => 'Pro — Sesuai Kebutuhan', 'text' => 'Multi-outlet, laporan lanjutan, dan fitur sesuai jenis usaha.', 'href' => '/resources/paket-harga'],
-                ]],
+                ['title' => 'Pilih paket', 'text' => 'Pilihan yang bisa mengikuti pertumbuhan usaha Anda.', 'partial' => 'partials.public.plans'],
                 ['title' => 'Fitur yang ikut berkembang', 'text' => 'Fungsi inti tetap ada, fitur lanjutan tersedia saat Anda siap.', 'cards' => [
                     ['icon' => 'i-cash', 'title' => 'Kasir & Shift', 'text' => 'Transaksi dan kontrol kas harian.', 'href' => '/fitur/kasir-cepat'],
                     ['icon' => 'i-chart', 'title' => 'Laporan Penjualan', 'text' => 'Dari rekap harian sampai analisis lanjutan.', 'href' => '/fitur/laporan-penjualan'],
@@ -222,7 +219,7 @@ return [
                 ]],
                 ['title' => 'Butuh bantuan langsung?', 'text' => 'Tim Pabalu siap mendampingi lewat WhatsApp.', 'cards' => [
                     ['icon' => 'i-phone', 'title' => 'Hubungi Kami', 'text' => 'Chat tim Pabalu untuk konsultasi.', 'href' => '/resources/hubungi-kami'],
-                    ['icon' => 'i-receipt', 'title' => 'Paket & Harga', 'text' => 'Bandingkan paket Free dan Pro.', 'href' => '/resources/paket-harga'],
+                    ['icon' => 'i-receipt', 'title' => 'Paket & Harga', 'text' => 'Kenali paket Free dan paket berbayar.', 'href' => '/resources/paket-harga'],
                 ]],
             ],
         ],
@@ -264,7 +261,7 @@ return [
                 'title' => 'Laporan Penjualan',
                 'lead' => 'Lihat penjualan harian, performa outlet, dan tren transaksi dalam satu tempat agar keputusan bisnis berdasarkan data.',
                 'icon' => 'i-chart',
-                'points' => ['Rekap harian dan per outlet', 'Tren penjualan mudah dibaca', 'Siap untuk paket Pro'],
+                'points' => ['Rekap harian dan per outlet', 'Tren penjualan mudah dibaca', 'Analisis lanjutan di paket berbayar'],
             ],
         ],
 
@@ -313,7 +310,7 @@ return [
             ],
             'laporan-lanjutan' => [
                 'title' => 'Laporan Lanjutan',
-                'lead' => 'Analisis yang lebih dalam tersedia di paket Pro: performa outlet, tren transaksi, dan laporan sesuai jenis usaha.',
+                'lead' => 'Analisis yang lebih dalam tersedia di paket berbayar: performa outlet, tren transaksi, dan laporan sesuai jenis usaha.',
                 'icon' => 'i-chart',
                 'points' => ['Analisis per outlet', 'Tren penjualan', 'Laporan sesuai usaha'],
             ],
@@ -393,7 +390,7 @@ return [
                 'title' => 'Pusat Bantuan',
                 'lead' => 'Temukan jawaban atas pertanyaan seputar pendaftaran, kasir, outlet, stok, etalase, dan paket Pabalu.',
                 'icon' => 'i-chat',
-                'points' => ['Panduan mulai pakai Pabalu', 'Bantuan transaksi dan stok', 'Cara naik ke paket Pro'],
+                'points' => ['Panduan mulai pakai Pabalu', 'Bantuan transaksi dan stok', 'Cara upgrade paket'],
             ],
             'kebijakan-privasi' => [
                 'title' => 'Kebijakan Privasi',
@@ -433,9 +430,9 @@ return [
             ],
             'paket-harga' => [
                 'title' => 'Paket & Harga',
-                'lead' => 'Paket Free gratis untuk satu outlet. Paket Pro menambahkan multi-outlet, laporan lanjutan, dan fitur sesuai jenis usaha.',
+                'lead' => 'Paket Free gratis untuk satu outlet. Paket berbayar menambah jumlah outlet, pengguna, dan fitur. Lihat harga lengkapnya di halaman Harga.',
                 'icon' => 'i-receipt',
-                'points' => ['Free: satu outlet tanpa biaya', 'Pro: sesuai kebutuhan bisnis', 'Diskusi harga langsung dengan tim'],
+                'points' => ['Free: satu outlet tanpa biaya', 'Paket berbayar sesuai skala usaha', 'Harga khusus untuk jaringan bisnis'],
             ],
         ],
     ],

@@ -79,6 +79,9 @@
                     'text' => $sectionData['text'],
                 ])
 
+                @if (isset($sectionData['partial']))
+                    @include($sectionData['partial'])
+                @else
                 <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($sectionData['cards'] as $card)
                         <a href="{{ url($card['href']) }}" class="surface-card-hover group flex h-full flex-col p-6 sm:p-7">
@@ -94,6 +97,7 @@
                         </a>
                     @endforeach
                 </div>
+                @endif
             </div>
         </section>
     @endforeach

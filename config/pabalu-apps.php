@@ -10,6 +10,7 @@
 | - entry_path : rute di aplikasi tsb. yang memulai login SSO (Socialite driver "pabalu");
 |                menerima ?outlet=<id> dan ?next=<path> (tujuan setelah masuk)
 | - quota_path : endpoint aplikasi tsb. untuk cek kuota outlet paket (panggilan server, Bearer sync_secret)
+| - plans_path : endpoint aplikasi tsb. untuk daftar paket & harga di halaman publik (panggilan server, Bearer sync_secret)
 | - push_path  : endpoint aplikasi tsb. yang menerima outlet baru dari pabalu.id (panggilan server, Bearer sync_secret)
 | - sync_secret: kunci acak yang sama dengan PABALU_SSO_SYNC_SECRET di aplikasi tsb. Kosong = kuota tidak dicek & outlet baru dikirim saat dibuka
 | - admin_path : halaman role & hak akses di panel super admin aplikasi tsb.
@@ -36,6 +37,7 @@ return [
             'url' => rtrim((string) env('PABALU_FNB_URL', 'https://fnb.pabalu.id'), '/'),
             'entry_path' => '/auth/sso/redirect',
             'quota_path' => '/api/pabalu/outlet-quota',
+            'plans_path' => '/api/pabalu/plans',
             'push_path' => '/api/pabalu/outlets',
             'sync_secret' => env('PABALU_FNB_SYNC_SECRET'),
             'admin_path' => '/admin/roles',
