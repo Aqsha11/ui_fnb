@@ -136,19 +136,20 @@
                     <div class="grid gap-4 sm:grid-cols-2">
                         <label class="grid gap-1.5">
                             <span class="text-xs font-semibold text-ink-600">Kata sandi baru</span>
-                            <input type="password" name="password" autocomplete="new-password" required
+                            <input type="password" id="admin-password" name="password" autocomplete="new-password" required
                                    class="w-full rounded-xl border border-ink-200 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none @error('password') border-brand-500 @enderror">
                         </label>
                         <label class="grid gap-1.5">
                             <span class="text-xs font-semibold text-ink-600">Ulangi kata sandi baru</span>
-                            <input type="password" name="password_confirmation" autocomplete="new-password" required
+                            <input type="password" id="admin-password-confirmation" name="password_confirmation" autocomplete="new-password" required
                                    class="w-full rounded-xl border border-ink-200 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none">
                         </label>
                     </div>
                     @error('password')
                         <p class="text-xs font-semibold text-brand-600">{{ $message }}</p>
                     @enderror
-                    <p class="text-xs text-ink-400">Minimal 8 karakter, berisi huruf dan angka.@unless ($self) Pengguna akan dikeluarkan dari semua perangkat dan aplikasi Pabalu, lalu masuk lagi dengan kata sandi baru.@endunless</p>
+                    @include('partials.password-checklist', ['for' => 'admin-password', 'confirm' => 'admin-password-confirmation'])
+                    <p class="text-xs text-ink-400">@unless ($self)Pengguna akan dikeluarkan dari semua perangkat dan aplikasi Pabalu, lalu masuk lagi dengan kata sandi baru.@endunless</p>
 
                     <div class="flex justify-end">
                         <button type="submit" class="btn-primary rounded-xl px-5 py-2.5">Ganti kata sandi</button>

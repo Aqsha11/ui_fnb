@@ -126,7 +126,7 @@
                         <svg class="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true"><use href="#i-lock"></use></svg>
                         <input id="{{ $name }}" name="{{ $name }}" type="password" required autocomplete="{{ $auto }}" placeholder="••••••••"
                             class="{{ $field }} pl-11 pr-12 {{ $fieldState('password') }}"
-                            @if ($name === 'password') aria-describedby="password-hint{{ $errors->has('password') ? ' password-error' : '' }}" @endif
+                            @if ($name === 'password' && $errors->has('password')) aria-describedby="password-error" @endif
                             @error('password') aria-invalid="true" @enderror>
                         <button type="button" data-password-toggle="{{ $name }}" aria-label="Tampilkan kata sandi" aria-pressed="false"
                             class="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-ink-400 transition hover:bg-ink-50 hover:text-ink-700">
@@ -136,12 +136,11 @@
                 </div>
             @endforeach
         </div>
-        <div class="-mt-3">
+        <div class="-mt-3 grid gap-2">
             @error('password')
                 <p id="password-error" class="{{ $error }}">{{ $message }}</p>
-            @else
-                <p id="password-hint" class="text-xs text-ink-400">Minimal 8 karakter, kombinasi huruf dan angka.</p>
             @enderror
+            @include('partials.password-checklist', ['for' => 'password', 'confirm' => 'password_confirmation'])
         </div>
 
         <div>

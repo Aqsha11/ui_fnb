@@ -55,7 +55,10 @@
                 </div>
             </div>
         @endforeach
-        @error('password') <p id="password-error" class="-mt-3 {{ $error }}">{{ $message }}</p> @enderror
+        <div class="-mt-3 grid gap-2">
+            @error('password') <p id="password-error" class="{{ $error }}">{{ $message }}</p> @enderror
+            @include('partials.password-checklist', ['for' => 'password', 'confirm' => 'password_confirmation'])
+        </div>
 
         <button type="submit" class="btn-primary mt-1 w-full rounded-xl py-3.5 text-base">
             Simpan kata sandi baru

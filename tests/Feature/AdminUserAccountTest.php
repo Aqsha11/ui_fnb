@@ -42,7 +42,7 @@ class AdminUserAccountTest extends TestCase
         $other = User::factory()->create();
 
         $this->actingAs($other)->put('/admin/pengguna/' . $user->id . '/kata-sandi', [
-            'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
+            'password' => 'Rahasia#123', 'password_confirmation' => 'Rahasia#123',
         ])->assertForbidden();
         $this->actingAs($other)->patch('/admin/pengguna/' . $user->id . '/verifikasi')->assertForbidden();
     }
@@ -57,11 +57,11 @@ class AdminUserAccountTest extends TestCase
         ]);
 
         $this->actingAs($admin)->from('/admin/pengguna/' . $user->id)
-            ->put('/admin/pengguna/' . $user->id . '/kata-sandi', ['password' => 'sandibaru123', 'password_confirmation' => 'sandibaru123'])
+            ->put('/admin/pengguna/' . $user->id . '/kata-sandi', ['password' => 'SandiBaru#123', 'password_confirmation' => 'SandiBaru#123'])
             ->assertRedirect('/admin/pengguna/' . $user->id)
             ->assertSessionHas('status');
 
-        $this->assertTrue(Hash::check('sandibaru123', $user->fresh()->password));
+        $this->assertTrue(Hash::check('SandiBaru#123', $user->fresh()->password));
         $this->assertTrue((bool) $token->fresh()->revoked);
     }
 
@@ -72,7 +72,7 @@ class AdminUserAccountTest extends TestCase
 
         $this->actingAs($admin)->put('/admin/pengguna/' . $user->id . '/kata-sandi', ['password' => 'pendek', 'password_confirmation' => 'pendek'])
             ->assertSessionHasErrors('password');
-        $this->actingAs($admin)->put('/admin/pengguna/' . $user->id . '/kata-sandi', ['password' => 'sandibaru123', 'password_confirmation' => 'lain12345'])
+        $this->actingAs($admin)->put('/admin/pengguna/' . $user->id . '/kata-sandi', ['password' => 'SandiBaru#123', 'password_confirmation' => 'lain12345'])
             ->assertSessionHasErrors('password');
 
         $this->assertTrue(Hash::check('password', $user->fresh()->password));

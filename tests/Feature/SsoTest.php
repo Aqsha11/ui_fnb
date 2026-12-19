@@ -78,8 +78,8 @@ class SsoTest extends TestCase
 
         $this->get($url)->assertRedirect('/login');
 
-        User::factory()->create(['email' => 'budi@example.com', 'password' => 'rahasia123']);
-        $response = $this->post('/login', ['email' => 'budi@example.com', 'password' => 'rahasia123']);
+        User::factory()->create(['email' => 'budi@example.com', 'password' => 'Rahasia#123']);
+        $response = $this->post('/login', ['email' => 'budi@example.com', 'password' => 'Rahasia#123']);
         $this->assertStringContainsString('/oauth/authorize', $response->headers->get('Location'));
     }
 
@@ -194,7 +194,7 @@ class SsoTest extends TestCase
 
         $this->post('/register', [
             'name' => 'Budi', 'phone' => '081234567890', 'business_name' => 'Warung Budi', 'business_type' => 'fnb',
-            'email' => 'budi@example.com', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'terms' => '1',
+            'email' => 'budi@example.com', 'password' => 'Rahasia#123', 'password_confirmation' => 'Rahasia#123', 'terms' => '1',
         ])->assertRedirect('/email/verifikasi');
 
         $user = User::firstWhere('email', 'budi@example.com');
@@ -212,7 +212,7 @@ class SsoTest extends TestCase
         $this->get($url)->assertRedirect('/login')->assertSessionHas('status');
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
 
-        $this->post('/login', ['email' => 'budi@example.com', 'password' => 'rahasia123'])->assertRedirect('/dashboard');
+        $this->post('/login', ['email' => 'budi@example.com', 'password' => 'Rahasia#123'])->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($user);
     }
 

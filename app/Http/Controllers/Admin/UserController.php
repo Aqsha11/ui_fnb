@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\PasswordPolicy;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,6 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
@@ -82,8 +82,8 @@ class UserController extends Controller
     public function password(Request $request, User $user): RedirectResponse
     {
         $request->validate([
-            'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()],
-        ], [], ['password' => 'kata sandi baru']);
+            'password' => ['required', 'confirmed', PasswordPolicy::rule()],
+        ], PasswordPolicy::messages() + ['password.required' => 'Kata sandi baru wajib diisi.']);
 
         $user->forceFill([
             'password' => $request->input('password'),

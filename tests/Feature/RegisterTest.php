@@ -48,8 +48,8 @@ class RegisterTest extends TestCase
             'business_name' => 'Warung Bu Sari',
             'business_type' => 'fnb',
             'email' => 'Budi@Example.com',
-            'password' => 'rahasia123',
-            'password_confirmation' => 'rahasia123',
+            'password' => 'Rahasia#123',
+            'password_confirmation' => 'Rahasia#123',
             'terms' => '1',
         ])->assertRedirect('/email/verifikasi')->assertSessionHas('status');
 
@@ -62,14 +62,14 @@ class RegisterTest extends TestCase
     public function test_validation_messages_are_in_indonesian(): void
     {
         $this->from('/register')->post('/register', [
-            'password' => 'abcdefgh',
-            'password_confirmation' => 'abcdefgh',
+            'password' => 'Abcdefg!',
+            'password_confirmation' => 'Abcdefg!',
             'phone' => '123',
         ])->assertRedirect('/register')->assertSessionHasErrors([
             'name' => 'Nama lengkap wajib diisi.',
             'phone' => 'Masukkan nomor WhatsApp yang valid, contoh 081234567890.',
             'terms' => 'Anda perlu menyetujui syarat & ketentuan.',
-            'password' => 'Kata sandi harus mengandung angka.',
+            'password' => 'Kata sandi harus berisi angka.',
         ]);
         $this->assertGuest();
     }
